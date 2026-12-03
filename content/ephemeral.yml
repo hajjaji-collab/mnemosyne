@@ -1,0 +1,75 @@
+# 12 exhibitions of 2 hours, Paris time, repeating every day with no gap.
+# "to: 00:00" means midnight at the end of the day.
+# Exhibits reuse the seed collection until more souvenirs land; swap slugs as they arrive.
+- id: veilleurs-de-nuit
+  title: Les veilleurs de nuit
+  pitch: Ceux qui travaillent pendant que le monde dort, et les inventions nées entre minuit et l'aube.
+  from: "00:00"
+  to: "02:00"
+  exhibits: [ville-energie-positive, crispr-cas9, ingenuity-mars]
+- id: heure-bleue
+  title: L'heure bleue
+  pitch: Une exposition silencieuse sur les découvertes faites en regardant le ciel.
+  from: "02:00"
+  to: "04:00"
+  exhibits: [ingenuity-mars, ville-energie-positive, crispr-cas9]
+- id: premiers-pas
+  title: Premiers pas
+  pitch: Toutes les premières fois, du premier vol sur Mars à la première ville qui rend son énergie.
+  from: "04:00"
+  to: "06:00"
+  exhibits: [ingenuity-mars, crispr-cas9, ville-energie-positive]
+- id: lever-du-jour
+  title: Lever du jour
+  pitch: Le soleil, le vent et tout ce qu'ils ont rendu possible.
+  from: "06:00"
+  to: "08:00"
+  exhibits: [ville-energie-positive, ingenuity-mars, crispr-cas9]
+- id: laboratoire-ouvert
+  title: Laboratoire ouvert
+  pitch: Entrez dans les paillasses des chercheuses et des chercheurs qui ont changé le vivant.
+  from: "08:00"
+  to: "10:00"
+  exhibits: [crispr-cas9, ville-energie-positive, ingenuity-mars]
+- id: petites-machines
+  title: Petites machines, grands effets
+  pitch: Des objets minuscules qui ont fait de très grandes choses.
+  from: "10:00"
+  to: "12:00"
+  exhibits: [ingenuity-mars, crispr-cas9, ville-energie-positive]
+- id: table-commune
+  title: La table commune
+  pitch: L'heure du déjeuner, l'heure du partage. Des réussites qui appartiennent à tout le monde.
+  from: "12:00"
+  to: "14:00"
+  exhibits: [ville-energie-positive, crispr-cas9, ingenuity-mars]
+- id: reparer
+  title: Réparer
+  pitch: Soigner les corps, les villes et la planète. Quarante ans de réparations.
+  from: "14:00"
+  to: "16:00"
+  exhibits: [crispr-cas9, ville-energie-positive, ingenuity-mars]
+- id: plus-loin
+  title: Plus loin
+  pitch: Une exposition pour celles et ceux qui ont toujours voulu partir.
+  from: "16:00"
+  to: "18:00"
+  exhibits: [ingenuity-mars, ville-energie-positive, crispr-cas9]
+- id: villes-du-soir
+  title: Les villes du soir
+  pitch: Quand les lumières s'allument, à quoi ressemblent les villes de 2046 ?
+  from: "18:00"
+  to: "20:00"
+  exhibits: [ville-energie-positive, ingenuity-mars, crispr-cas9]
+- id: nuitudiants
+  title: Nuit des nuitudiants
+  pitch: Une exposition dédiée à celles et ceux qui codent toute la nuit pour inventer demain.
+  from: "20:00"
+  to: "22:00"
+  exhibits: [crispr-cas9, ingenuity-mars, ville-energie-positive]
+- id: derniere-ronde
+  title: La dernière ronde
+  pitch: Avant la fermeture, un dernier tour des souvenirs qui s'effacent le plus vite.
+  from: "22:00"
+  to: "00:00"
+  exhibits: [ville-energie-positive, crispr-cas9, ingenuity-mars]
