@@ -104,7 +104,10 @@ h1, h2, h3 {
   text-wrap: balance;
 }
 
-a { color: var(--link); text-underline-offset: 0.18em; }
+/* In a layer so Tailwind text-* utilities can override link colour */
+@layer base {
+  a { color: var(--link); text-underline-offset: 0.18em; }
+}
 
 /* 3px visible focus ring, with a halo so it shows on any background */
 :focus-visible {
@@ -151,3 +154,37 @@ a { color: var(--link); text-underline-offset: 0.18em; }
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* ------------------------------------------------------------------ */
+/* Cards: the title link covers the whole card (single tab stop)       */
+/* ------------------------------------------------------------------ */
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.card-link:focus-visible { outline: none; box-shadow: none; }
+.card:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--focus-halo);
+}
+.card:hover .card-link { text-decoration-thickness: 2px; }
+
+/* ------------------------------------------------------------------ */
+/* Floor plan (components/FloorPlan.tsx)                               */
+/* ------------------------------------------------------------------ */
+.floor-plan-ground { fill: var(--panel); stroke: var(--line); stroke-width: 2; }
+.floor-plan-corridor { fill: var(--muted); font-size: 14px; font-weight: 700; letter-spacing: 0.08em; }
+.floor-plan-room text { fill: #ffffff; pointer-events: none; }
+.floor-plan-name { font-family: var(--font-display); font-weight: 800; font-size: 24px; }
+.floor-plan-number { font-size: 16px; font-weight: 700; }
+.floor-plan-room rect { stroke: transparent; stroke-width: 6; transition: filter 0.15s; }
+.floor-plan-room:hover rect { filter: brightness(1.18); }
+.floor-plan-room:hover .floor-plan-name { text-decoration: underline; }
+/* SVG links ignore outline in some browsers: draw the focus ring on the room itself */
+.floor-plan-room:focus { outline: none; box-shadow: none; }
+.floor-plan-room:focus-visible rect { stroke: var(--sun); }
+:root[data-contrast="true"] .floor-plan-room rect { fill: #000000; stroke: #ffffff; stroke-width: 3; }
+:root[data-contrast="true"] .floor-plan-room:focus-visible rect { stroke: #ffe86b; stroke-width: 8; }

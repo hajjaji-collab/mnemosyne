@@ -166,6 +166,13 @@ export function getExhibit(slug: string): Exhibit | undefined {
   return catalogue().exhibits.find((e) => e.slug === slug)
 }
 
+/** Number of exhibits per room id (rooms with none map to 0). */
+export function getRoomCounts(): Record<RoomId, number> {
+  const counts = Object.fromEntries(getRooms().map((r) => [r.id, 0])) as Record<RoomId, number>
+  for (const e of catalogue().exhibits) counts[e.room] += 1
+  return counts
+}
+
 /** Previous and next exhibit within the same room (year order). */
 export function getNeighbours(slug: string): { prev?: Exhibit; next?: Exhibit } {
   const exhibit = getExhibit(slug)
