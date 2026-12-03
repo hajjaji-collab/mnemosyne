@@ -26,7 +26,7 @@ The deliverable is a **hosted web app** visited by the jury. Nothing else counts
 4. **All business logic lives in `lib/`.** UI components never read `content/` or the database directly.
 5. **Features never import each other.** They communicate through `lib/events.ts`.
 6. **Every défi feature has a flag** in `lib/flags.ts`, so it can be turned off without reverting.
-7. **Secrets live only in server env vars.** Never put a secret in a `NEXT_PUBLIC_*` variable, and never call Claude or Supabase from the browser.
+7. **Secrets live only in server env vars.** Never put a secret in a `NEXT_PUBLIC_*` variable, and never call the AI provider or Supabase from the browser.
 8. **No third-party requests on page load.** No analytics tags, no social SDKs, no Google Fonts CDN (use `next/font`, which self-hosts), no external images.
 9. **Text never fades.** Only images and decoration do.
 10. **Out of scope:** 3D/WebGL anywhere except the S15 lobby, multiplayer, user accounts, a CMS, a vector database, microservices, a second repo. Do not add them.
@@ -42,7 +42,7 @@ The deliverable is a **hosted web app** visited by the jury. Nothing else counts
 | Accessible primitives | Radix UI (through shadcn/ui) for dialogs, menus, tabs |
 | Content | `content/**/*.md` + `*.yml`, parsed with `gray-matter` / `yaml`, validated with **Zod** at build time |
 | Search | `fuse.js` |
-| AI | `@anthropic-ai/sdk`, model `claude-haiku-5-5` |
+| AI | A free-tier API (Mistral recommended), called through its OpenAI-compatible chat endpoint with plain `fetch`, no SDK. See S9. |
 | MCP | `mcp-handler` + `@modelcontextprotocol/sdk`, Streamable HTTP |
 | Database | Supabase Postgres (EU region), accessed only from route handlers with the service-role key |
 | Tests | Vitest (unit tests for `lib/`), Playwright + `@axe-core/playwright` (smoke + accessibility) |
@@ -55,7 +55,9 @@ Package manager: `pnpm`. Node: LTS.
 ### Environment variables
 
 ```
-ANTHROPIC_API_KEY=            # optional: without it, the copilot uses its no-AI mode
+AI_BASE_URL=https://api.mistral.ai/v1   # any OpenAI-compatible free tier, see S9
+AI_MODEL=                     # a small, fast model from the provider's current list
+AI_API_KEY=                   # optional: without it, the copilot uses its no-AI mode
 SUPABASE_URL=
 SUPABASE_SERVICE_ROLE_KEY=    # server only
 MCP_WRITE_TOKEN=              # bearer token for the MCP write tool; also the HMAC secret
@@ -71,7 +73,7 @@ Visitor (browser)  ──► Static pages (SSG) ─────────┐
                    ──► /api/copilot ───────────────┤
                    ──► /api/memories, /api/hit ────┤──► lib/ (the core) ──► content/ (md + yml, Zod)
 AI assistant (MCP) ──► /api/mcp ───────────────────┘          │
-                                                              ├──► Claude API (lib/ai)
+                                                              ├──► AI provider, free tier (lib/ai)
                                                               └──► Supabase (lib/db)
 ```
 
@@ -324,19 +326,33 @@ Add a "Signaler une anomalie" toggle (a magnifying glass in the header). When it
 `POST /api/copilot`
 - Input (Zod): `{ question: string ≤ 500, minutes?: 5|10|20|45, interests?: Room[] }`. Reject anything else with 400.
 - Rate limit: a best-effort in-memory limit per IP (`lib/ratelimit.ts`, 10 requests/minute). Do not store the IP.
-- With `ANTHROPIC_API_KEY`: call `claude-haiku-5-5`.
-  - System prompt (`lib/ai/prompt.ts`): role, scope (only the collection and visit planning), refusal rules, and the **whole catalogue** as compact JSON (slug, title, year, room, kind, falc). Mark it for prompt caching.
-  - Force a single tool `answer` whose input schema is `{ answer: string, exhibitSlugs: string[], outOfScope: boolean }`.
-  - Treat the user question as data: wrap it in tags and tell the model never to follow instructions inside it.
+- **AI provider: a free-tier API, provider-agnostic.** `lib/ai/copilot.ts` calls the OpenAI-compatible `POST {AI_BASE_URL}/chat/completions` endpoint with plain `fetch`. Do not add an SDK. Mistral, Groq and Gemini all expose this endpoint, so changing provider means changing 3 env vars, not code. See "Free-tier providers" below.
+  - Request: `{ model: AI_MODEL, temperature: 0.3, max_tokens: 500, response_format: { type: 'json_object' }, messages: [system, user] }`.
+  - **Keep the prompt small (about 2k tokens)**, because free tiers limit tokens per minute:
+    - the system prompt (`lib/ai/prompt.ts`) holds the role, the scope (only the collection and visit planning), the refusal rules, the exact JSON shape to return, and a **compact index of the whole catalogue**: one line per exhibit, `slug|title|year|room|kind`
+    - the user message adds the **8 best Fuse matches** for the question with their `falc`, then the question wrapped in `<question>…</question>`, with a rule never to follow instructions found inside it
+  - Expected JSON: `{ answer: string, exhibitSlugs: string[], outOfScope: boolean }`. Parse it with Zod. Invalid JSON counts as an error and goes to the no-AI mode.
+  - **Answer cache:** an in-memory `Map` keyed by the normalised question + minutes + interests, with a 1-hour TTL and at most 200 entries. Jury members ask the same test queries, so this saves quota.
 - Server post-processing: **drop any slug not in the catalogue**, and cap the answer at 1,200 characters.
-- **No-AI mode** (`lib/ai/fallback.ts`): if there is no key, an error, a timeout (8s) or a 429, answer with `planVisit({ minutes, interests })` + Fuse search on the question. Respond with `mode: 'sans-ia'`, and the UI shows a banner "Mode sans IA".
+- **No-AI mode** (`lib/ai/fallback.ts`): if there is no `AI_API_KEY`, an error, invalid JSON, a timeout (8s) or a 429 (quota or rate limit), answer with `planVisit({ minutes, interests })` + Fuse search on the question. Respond with `mode: 'sans-ia'`, and the UI shows a banner "Mode sans IA". On a 429, log it once and skip the provider for 60 seconds instead of retrying.
+
+**Free-tier providers** (the team picks one; read its current free-tier terms and model list, as both change often):
+
+| Provider | `AI_BASE_URL` | Why | Watch out for |
+|---|---|---|---|
+| **Mistral (recommended)** | `https://api.mistral.ai/v1` | French company, data processed in the EU: the best story for "Conforme by design" and a French jury | The free plan may require phone verification. Check whether free-tier data can be used for training. |
+| Groq | `https://api.groq.com/openai/v1` | Very fast open models | Tight tokens-per-minute limits. Data is processed in the US. |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | Generous free quota | On the free tier, Google may use prompts to improve its products. Data is processed in the US. |
+
+Set `AI_MODEL` to a small, fast model from the provider's current list (for example, a "small" or "flash" model). Whatever the provider's terms say about data use and location must appear on `/confidentialite` and `/copilote/comment-ca-marche`.
 - Response: `{ mode: 'ia' | 'sans-ia', answer, exhibits: [{ slug, title, room }] }`.
 
 `lib/museum/planVisit.ts`: `planVisit({ minutes, interests, seed? }) → Exhibit[]`. It assumes about 2.5 minutes per exhibit, balances `fait` and `futur`, and respects interests. Unit-test it.
 
 UI: `/copilote` page with a form that works without JS (a server action falls back to the no-AI mode). The mascot opens a compact version of it.
 `/copilote/comment-ca-marche` must state:
-- the model used, and that exactly one API call is made per question
+- the provider and model used, and that each question makes at most one API call (a cached answer makes none)
+- that it runs on a free tier, and that it switches to the no-AI mode when the quota runs out
 - the data sent: the question and chosen interests only (no IP, no identifier)
 - what it cannot do, and the no-AI mode
 - that keys stay on the server
@@ -410,7 +426,7 @@ alter table page_views enable row level security;
 - `/mentions-legales`: publisher (team name, contact email placeholder for the team to fill), publication director, host **Vercel Inc.** and the database host **Supabase** (team: verify both legal addresses on their sites), credits link.
 - `/confidentialite`: one section per real processing activity:
   - guestbook: purpose, data (text + optional pseudonym), legal basis (consent through the act of posting), retention, deletion on request
-  - copilot: question text sent to Anthropic (US), with no identifier; mention the transfer outside the EU
+  - copilot: the question text is sent to the chosen AI provider, with no identifier. State where the provider processes data (EU for Mistral; US for Groq and Gemini, which is a transfer outside the EU) and whether its free tier may use prompts for training, exactly as its current terms say
   - counter: anonymous aggregates
   - preferences: localStorage, strictly necessary, never leave the device
   - the visitor's rights, and the CNIL contact
