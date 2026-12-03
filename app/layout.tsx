@@ -9,6 +9,7 @@ import { Mnemo } from '@/components/mascot/Mnemo'
 import { flags } from '@/lib/flags'
 import { anomalyAt, getActiveAnomalies, getExhibits, getRooms } from '@/lib/museum/catalogue'
 import { PREFS_INLINE_SCRIPT } from '@/lib/prefs'
+import { siteUrl } from '@/lib/site'
 import './globals.css'
 
 // next/font self-hosts the files: no request to Google at runtime.
@@ -22,6 +23,8 @@ const atkinson = Atkinson_Hyperlegible({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
+  openGraph: { siteName: 'MNÉMOSYNE', locale: 'fr_FR', type: 'website' },
   title: { default: 'MNÉMOSYNE, le musée des souvenirs du futur', template: '%s · MNÉMOSYNE' },
   description:
     "Un musée en ligne des réussites de l'humanité entre 2006 et 2046, raconté par quelqu'un qui revient de 2046. Ses souvenirs commencent à s'effacer.",
@@ -43,6 +46,7 @@ const footerLinks = [
   { href: '/accessibilite', label: 'Accessibilité' },
   { href: '/credits', label: 'Crédits' },
   { href: '/stats', label: 'Stats' },
+  { href: '/jury', label: 'Jury' },
 ] as const
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
