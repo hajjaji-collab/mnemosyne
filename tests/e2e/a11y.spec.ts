@@ -44,3 +44,20 @@ test('keyboard path: skip link, hall to room to exhibit', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Les ciseaux génétiques')
 })
+
+test('a guided tour can be finished by keyboard and offers "Reprendre"', async ({ page }) => {
+  await page.goto('/visites/express/1')
+  await expect(page.getByText('Étape 1 / 3')).toBeVisible()
+  await page.getByRole('link', { name: /Étape suivante/ }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Étape 2 / 3')).toBeVisible()
+
+  await page.goto('/visites')
+  await expect(page.getByRole('link', { name: /Reprendre à l'étape 2 sur 3/ })).toBeVisible()
+
+  await page.goto('/visites/express/3')
+  await page.getByRole('link', { name: /Terminer la visite/ }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/visites$/)
+  await expect(page.getByRole('link', { name: /Reprendre/ })).toHaveCount(0)
+})

@@ -1,0 +1,12 @@
+# Steps reuse the seed exhibits until the full collection lands; swap slugs as exhibits are added.
+id: express
+title: Express 5 min
+minutes: 5
+intro: Cinq minutes, trois souvenirs. Le tour le plus rapide de quarante ans de réussites, de 2012 à 2034.
+steps:
+  - exhibit: crispr-cas9
+    narration: On commence par un outil minuscule. En 2012, deux chercheuses apprennent à couper l'ADN au bon endroit. Tout ce qui suit dans la salle du vivant part de là.
+  - exhibit: ingenuity-mars
+    narration: Neuf ans plus tard, on lève les yeux. Un hélicoptère de moins de deux kilos décolle sur Mars, où l'air est cent fois plus léger que sur Terre.
+  - exhibit: ville-energie-positive
+    narration: Dernier arrêt, et mon premier vrai souvenir du futur. En 2034, une ville entière rend plus d'énergie qu'elle n'en prend. Je l'ai vue de mes yeux.
