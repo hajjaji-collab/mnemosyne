@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { A11yPanel } from '@/components/A11yPanel'
 import { AnomalyHunt } from '@/components/anomalies/AnomalyHunt'
 import { FooterClock } from '@/components/anomalies/FooterClock'
+import { HitBeacon } from '@/components/HitBeacon'
 import { Mnemo } from '@/components/mascot/Mnemo'
 import { flags } from '@/lib/flags'
 import { anomalyAt, getActiveAnomalies, getExhibits, getRooms } from '@/lib/museum/catalogue'
@@ -112,6 +113,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           </div>
         </footer>
 
+        <HitBeacon />
         {flags.mascot && (
           <Mnemo rooms={mascotRooms} titles={mascotTitles} reflectionAnomaly={anomalyAt('mascot')?.id} />
         )}
