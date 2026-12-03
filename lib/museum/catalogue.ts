@@ -191,6 +191,13 @@ export function getTimeline(filter: ExhibitFilter = {}): { year: number; exhibit
   return [...byYear.entries()].sort(([a], [b]) => a - b).map(([year, exhibits]) => ({ year, exhibits }))
 }
 
+/** Image credits, one entry per exhibit, sorted by title. */
+export function getCredits(): { slug: string; title: string; image: string; credit: string }[] {
+  return [...catalogue().exhibits]
+    .sort((a, b) => a.title.localeCompare(b.title, 'fr'))
+    .map(({ slug, title, image, credit }) => ({ slug, title, image, credit }))
+}
+
 export function getTours(): Tour[] {
   return catalogue().tours
 }
