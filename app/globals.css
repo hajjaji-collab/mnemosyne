@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* Design tokens                                                       */
+/* ------------------------------------------------------------------ */
+:root {
+  color-scheme: light dark;
+  --night: #142a6e;
+  --ink-strong: #10183a;
+  --sun: #ffd23f;
+  --sun-ink: #1d1a05;
+  --white: #ffffff;
+
+  --bg: var(--white);
+  --ink: var(--ink-strong);
+  --muted: #4a557a;
+  --panel: #f2f5fc;
+  --line: #d5dcee;
+  --link: #1b3a8f;
+  --focus: #1b3a8f;
+  --focus-halo: var(--sun);
+
+  --fait: #1f6b45;
+  --futur: #6a3fa0;
+
+  --font-display: var(--font-raleway), "Source Sans 3", system-ui, sans-serif;
+  --font-text: var(--font-source-sans), system-ui, sans-serif;
+  --text-scale: 1;
+  --leading: 1.6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1230;
+    --ink: #eef1fb;
+    --muted: #b4bddf;
+    --panel: #121b42;
+    --line: #2b3666;
+    --link: #a9c1ff;
+    --focus: var(--sun);
+    --focus-halo: #0b1230;
+    --fait: #7fe0ac;
+    --futur: #d1b3ff;
+  }
+}
+
+/* User settings (lib/prefs.ts) */
+:root[data-text-size="1"] { --text-scale: 1.15; }
+:root[data-text-size="2"] { --text-scale: 1.3; }
+:root[data-line-spacing="true"] { --leading: 1.95; }
+:root[data-legible-font="true"] {
+  --font-text: var(--font-atkinson), system-ui, sans-serif;
+  --font-display: var(--font-atkinson), system-ui, sans-serif;
+}
+:root[data-contrast="true"] {
+  --bg: #000000;
+  --ink: #ffffff;
+  --muted: #ffffff;
+  --panel: #000000;
+  --line: #ffffff;
+  --link: #ffe86b;
+  --focus: #ffe86b;
+  --focus-halo: #000000;
+  --fait: #9cffc9;
+  --futur: #f0d9ff;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-link: var(--link);
+  --color-night: var(--night);
+  --color-sun: var(--sun);
+  --color-sun-ink: var(--sun-ink);
+  --color-fait: var(--fait);
+  --color-futur: var(--futur);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-text);
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+html {
+  font-size: calc(100% * var(--text-scale));
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+  line-height: var(--leading);
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+a { color: var(--link); text-underline-offset: 0.18em; }
+
+/* 3px visible focus ring, with a halo so it shows on any background */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--focus-halo);
+  border-radius: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -100px;
+  z-index: 100;
+  background: var(--sun);
+  color: var(--sun-ink);
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  border-radius: 0 0 6px 6px;
+}
+.skip-link:focus { top: 0; }
+
+/* Readable measure for long text */
+.prose-museum { max-width: 70ch; }
+.prose-museum p { margin-block: 0 1em; }
+.prose-museum h2 { font-size: 1.5rem; margin-block: 1.5em 0.5em; }
+
+/* Reduced motion: system preference, unless the visitor chose otherwise */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-reduced-motion="false"]) *,
+  :root:not([data-reduced-motion="false"]) *::before,
+  :root:not([data-reduced-motion="false"]) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root[data-reduced-motion="true"] *,
+:root[data-reduced-motion="true"] *::before,
+:root[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

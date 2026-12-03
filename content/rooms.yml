@@ -1,0 +1,37 @@
+# Floor plan coordinates are in a 600 × 400 SVG viewBox.
+- id: vivant
+  name: Vivant & Santé
+  tagline: Soigner, comprendre et réparer le vivant.
+  colour: "#2f7d5b"
+  order: 1
+  floorPlan: { x: 20, y: 20, w: 180, h: 170 }
+- id: climat
+  name: Climat & Énergie
+  tagline: Apprendre à habiter une planète qui change.
+  colour: "#1f6f8b"
+  order: 2
+  floorPlan: { x: 210, y: 20, w: 180, h: 170 }
+- id: espace
+  name: Espace
+  tagline: Regarder plus loin, aller plus loin.
+  colour: "#142a6e"
+  order: 3
+  floorPlan: { x: 400, y: 20, w: 180, h: 170 }
+- id: numerique
+  name: Numérique & IA
+  tagline: Des machines qui calculent, apprennent et nous aident.
+  colour: "#5b3a8f"
+  order: 4
+  floorPlan: { x: 20, y: 210, w: 180, h: 170 }
+- id: societe
+  name: Société
+  tagline: Vivre ensemble, autrement.
+  colour: "#a3472f"
+  order: 5
+  floorPlan: { x: 210, y: 210, w: 180, h: 170 }
+- id: curiosites
+  name: Cabinet des curiosités
+  tagline: Inventions étranges et hasards heureux.
+  colour: "#7a5a12"
+  order: 6
+  floorPlan: { x: 400, y: 210, w: 180, h: 170 }
