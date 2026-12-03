@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
           has: [{ type: "query", key: "kind", value: "(?<kind>fait|futur)" }],
           destination: "/salles/:room/filtre/:kind",
         },
+        {
+          source: "/frise",
+          has: [{ type: "query", key: "room", value: "(?<room>[a-z]+)" }],
+          destination: "/frise/salle/:room",
+        },
       ],
     };
   },
