@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Exhibit, ExhibitKind, RoomInfo } from '@/lib/museum/catalogue'
 import { ExhibitCard } from './ExhibitCard'
+import { RoomTracker } from './RoomTracker'
 
 const filters = [
   { kind: 'tous', label: 'Tous', icon: '◎' },
@@ -20,6 +21,7 @@ export function RoomView({ room, exhibits, kind, otherRooms }: Props) {
   const count = exhibits.length
   return (
     <div className="grid gap-8">
+      <RoomTracker room={room.id} />
       <nav aria-label="Fil d'Ariane" className="text-sm">
         <Link href="/">Hall</Link> › <span aria-current="page">{room.name}</span>
       </nav>
