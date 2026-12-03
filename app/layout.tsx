@@ -4,7 +4,9 @@ import Link from 'next/link'
 import { A11yPanel } from '@/components/A11yPanel'
 import { AnomalyHunt } from '@/components/anomalies/AnomalyHunt'
 import { FooterClock } from '@/components/anomalies/FooterClock'
-import { anomalyAt, getActiveAnomalies } from '@/lib/museum/catalogue'
+import { Mnemo } from '@/components/mascot/Mnemo'
+import { flags } from '@/lib/flags'
+import { anomalyAt, getActiveAnomalies, getExhibits, getRooms } from '@/lib/museum/catalogue'
 import { PREFS_INLINE_SCRIPT } from '@/lib/prefs'
 import './globals.css'
 
@@ -45,6 +47,9 @@ const footerLinks = [
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   const anomalyCount = getActiveAnomalies().length
   const clockAnomaly = anomalyAt('footer-clock')?.id
+  // Plain props for the mascot: it never reads content itself.
+  const mascotRooms = Object.fromEntries(getRooms().map((r) => [r.id, { name: r.name, tagline: r.tagline }]))
+  const mascotTitles = Object.fromEntries(getExhibits().map((e) => [e.slug, e.title]))
   return (
     <html
       lang="fr"
@@ -106,6 +111,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
             </p>
           </div>
         </footer>
+
+        {flags.mascot && (
+          <Mnemo rooms={mascotRooms} titles={mascotTitles} reflectionAnomaly={anomalyAt('mascot')?.id} />
+        )}
       </body>
     </html>
   )
