@@ -420,3 +420,57 @@ body:has(.mnemo) { padding-bottom: 6rem; }
 .mnemo-sand circle:nth-child(3) { animation-delay: 1.06s; }
 :root[data-contrast="true"] .mnemo-toggle,
 :root[data-contrast="true"] .mnemo-bubble { border-color: #ffffff; }
+
+/* S15: immersive 3D lobby. The doors are HTML links under the canvas; the canvas is decoration. */
+.lobby-toggle {
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  font-weight: 700;
+}
+.lobby-toggle[aria-pressed="true"] { border-color: var(--focus); background: var(--focus); color: #ffffff; }
+.lobby-toggle[aria-pressed="true"]::before { content: "✓ "; }
+.lobby3d-frame {
+  height: min(70vh, 560px);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #10183a;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.lobby3d-frame:active { cursor: grabbing; }
+.lobby3d-canvas { position: absolute; inset: 0; }
+.lobby3d-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 0.75rem;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(16 24 58 / 0.8);
+  color: #ffffff;
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+.lobby3d-nav { display: grid; gap: 0.75rem; }
+.lobby3d-door {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid;
+  border-left-width: 8px;
+  border-radius: 8px;
+  background: var(--panel);
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+.lobby3d-door[aria-current="true"] { text-decoration: underline; text-underline-offset: 4px; }
+.lobby3d-door-hidden { font-size: 0.8rem; min-height: 44px; border-style: dashed; }
+.lobby3d-info { padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.lobby3d-info p { margin: 0; }
+.lobby3d-swatch { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; vertical-align: -0.1em; }

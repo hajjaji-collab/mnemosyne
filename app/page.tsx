@@ -1,13 +1,36 @@
 import Link from 'next/link'
 import { ExhibitionSlot } from '@/components/ExhibitionSlot'
 import { FloorPlan } from '@/components/FloorPlan'
-import { anomalyAt, getRoomCounts, getRooms } from '@/lib/museum/catalogue'
+import { LobbySwitch } from '@/components/lobby3d/LobbySwitch'
+import type { LobbyDoor } from '@/components/lobby3d/types'
+import { flags } from '@/lib/flags'
+import { anomalyAt, getExhibits, getRoomCounts, getRooms } from '@/lib/museum/catalogue'
 
 export default function Hall() {
   const rooms = getRooms()
   const counts = getRoomCounts()
   const salle7 = anomalyAt('floor-plan')
   const door = salle7?.href ? { id: salle7.id, label: salle7.label ?? 'Porte', href: salle7.href } : undefined
+
+  // Plain props for the 3D lobby: six room doors, then the hidden one from the anomaly registry.
+  const lobbyDoors: LobbyDoor[] = rooms.map((room) => ({
+    id: room.id,
+    name: room.name,
+    tagline: room.tagline,
+    colour: room.colour,
+    href: `/salles/${room.id}`,
+    count: counts[room.id] ?? 0,
+    slugs: getExhibits({ room: room.id }).map((e) => e.slug),
+    kind: 'room',
+  }))
+  if (door && flags.anomalies) {
+    lobbyDoors.push({ id: door.id, name: door.label, tagline: '', colour: '#8a8f9e', href: door.href, count: 0, slugs: [], kind: 'hidden' })
+  }
+  const plan = (
+    <nav aria-label="Plan du musée" className="mx-auto w-full max-w-3xl">
+      <FloorPlan rooms={rooms} counts={counts} door={door} />
+    </nav>
+  )
 
   return (
     <div className="grid gap-12">
@@ -31,9 +54,7 @@ export default function Hall() {
           Le plan du musée
         </h2>
         <p className="text-muted">Six salles, de 2006 à 2046. Choisissez une porte.</p>
-        <nav aria-label="Plan du musée" className="mx-auto w-full max-w-3xl">
-          <FloorPlan rooms={rooms} counts={counts} door={door} />
-        </nav>
+        {flags.immersive ? <LobbySwitch doors={lobbyDoors}>{plan}</LobbySwitch> : plan}
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Les salles en liste">
           {rooms.map((room) => (
             <li key={room.id} className="rounded-lg border border-line border-l-8 bg-panel p-4" style={{ borderLeftColor: room.colour }}>
