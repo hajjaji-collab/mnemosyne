@@ -5,6 +5,7 @@ export const flags = {
   anomalies: true,
   copilot: true,
   guestbook: true,
+  immersive: true,
 } as const
 
 export type Flag = keyof typeof flags

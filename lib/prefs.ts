@@ -9,6 +9,8 @@ export type Prefs = {
   reducedMotion: boolean | 'system'
   stableMemory: boolean
   mascot: { minimised: boolean; muted: boolean; level: 'discret' | 'normal' | 'bavard' }
+  /** Hall view: the immersive 3D lobby (on capable devices) or the 2D plan. */
+  lobby: '3d' | '2d'
 }
 
 export const PREFS_KEY = 'mnemo:prefs'
@@ -21,6 +23,7 @@ export const defaultPrefs: Prefs = {
   reducedMotion: 'system',
   stableMemory: false,
   mascot: { minimised: false, muted: true, level: 'normal' },
+  lobby: '3d',
 }
 
 /** Merges unknown stored data over the defaults, keeping only valid values. */
@@ -40,6 +43,7 @@ export function normalisePrefs(raw: unknown): Prefs {
       muted: bool(m.muted, defaultPrefs.mascot.muted),
       level: m.level === 'discret' || m.level === 'bavard' ? m.level : 'normal',
     },
+    lobby: p.lobby === '2d' ? '2d' : '3d',
   }
 }
 
@@ -58,6 +62,11 @@ export function writePrefs(prefs: Prefs): void {
     // Storage can be full or blocked: the setting still applies for this page.
   }
   applyPrefs(prefs)
+}
+
+/** True when animation must stop: the explicit setting wins, otherwise the system setting. */
+export function motionReduced(prefs: Prefs, systemReduced: boolean): boolean {
+  return prefs.reducedMotion === 'system' ? systemReduced : prefs.reducedMotion
 }
 
 /** Data attributes that CSS reads. Must stay in sync with PREFS_INLINE_SCRIPT. */
