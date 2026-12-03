@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Atkinson_Hyperlegible, Raleway, Source_Sans_3 } from 'next/font/google'
 import Link from 'next/link'
+import { A11yPanel } from '@/components/A11yPanel'
 import { PREFS_INLINE_SCRIPT } from '@/lib/prefs'
 import './globals.css'
 
@@ -72,6 +73,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
                 ))}
               </ul>
             </nav>
+            <div className="ml-auto">
+              <A11yPanel />
+            </div>
           </div>
         </header>
 

@@ -106,7 +106,7 @@ h1, h2, h3 {
 
 /* In a layer so Tailwind text-* utilities can override link colour */
 @layer base {
-  a { color: var(--link); text-underline-offset: 0.18em; }
+  a { color: var(--link); text-decoration: underline; text-underline-offset: 0.18em; }
 }
 
 /* 3px visible focus ring, with a halo so it shows on any background */
