@@ -3,6 +3,7 @@ import path from 'node:path'
 import matter from 'gray-matter'
 import YAML from 'yaml'
 import { z } from 'zod'
+import { assertFullDay, type Exhibition as EphemeralExhibition } from './schedule'
 
 // ---------------------------------------------------------------------------
 // Schemas
@@ -56,6 +57,18 @@ export const Tour = z.object({
 })
 export type Tour = z.infer<typeof Tour>
 
+const HHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'expected "HH:MM"')
+export const EphemeralSchema = z.array(
+  z.object({
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    title: z.string().min(2),
+    pitch: z.string().min(10),
+    from: HHMM,
+    to: HHMM,
+    exhibits: z.array(z.string()).min(1).max(3),
+  }),
+)
+
 // ---------------------------------------------------------------------------
 // Loading (build time / server only)
 // ---------------------------------------------------------------------------
@@ -66,6 +79,7 @@ type Catalogue = {
   rooms: RoomInfo[]
   exhibits: Exhibit[]
   tours: Tour[]
+  ephemeral: EphemeralExhibition[]
 }
 
 /** Formats a Zod error as "file: field: message" lines. */
@@ -118,6 +132,18 @@ export function loadCatalogue(dir: string = CONTENT_DIR): Catalogue {
     parseWith(Tour, file, YAML.parse(fs.readFileSync(file, 'utf8'))),
   )
 
+  const ephemeralFile = path.join(dir, 'ephemeral.yml')
+  const ephemeral = fs.existsSync(ephemeralFile)
+    ? parseWith(EphemeralSchema, ephemeralFile, YAML.parse(fs.readFileSync(ephemeralFile, 'utf8')))
+    : []
+  if (ephemeral.length > 0) {
+    try {
+      assertFullDay(ephemeral)
+    } catch (err) {
+      throw new Error(`Invalid content in content/ephemeral.yml:\n  - ${(err as Error).message}`)
+    }
+  }
+
   // Cross-file checks
   const slugs = new Set<string>()
   for (const e of exhibits) {
@@ -132,7 +158,15 @@ export function loadCatalogue(dir: string = CONTENT_DIR): Catalogue {
     }
   }
 
-  return { rooms, exhibits, tours }
+  for (const x of ephemeral) {
+    for (const slug of x.exhibits) {
+      if (!slugs.has(slug)) {
+        throw new Error(`Invalid content in content/ephemeral.yml:\n  - ${x.id}: unknown exhibit "${slug}"`)
+      }
+    }
+  }
+
+  return { rooms, exhibits, tours, ephemeral }
 }
 
 let cached: Catalogue | undefined
@@ -196,6 +230,11 @@ export function getCredits(): { slug: string; title: string; image: string; cred
   return [...catalogue().exhibits]
     .sort((a, b) => a.title.localeCompare(b.title, 'fr'))
     .map(({ slug, title, image, credit }) => ({ slug, title, image, credit }))
+}
+
+/** The daily schedule of ephemeral exhibitions, in file order. */
+export function getEphemeral(): EphemeralExhibition[] {
+  return catalogue().ephemeral
 }
 
 export function getTours(): Tour[] {

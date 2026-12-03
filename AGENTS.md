@@ -29,7 +29,7 @@ The deliverable is a **hosted web app** visited by the jury. Nothing else counts
 7. **Secrets live only in server env vars.** Never put a secret in a `NEXT_PUBLIC_*` variable, and never call Claude or Supabase from the browser.
 8. **No third-party requests on page load.** No analytics tags, no social SDKs, no Google Fonts CDN (use `next/font`, which self-hosts), no external images.
 9. **Text never fades.** Only images and decoration do.
-10. **Out of scope:** 3D/WebGL, multiplayer, user accounts, a CMS, a vector database, microservices, a second repo. Do not add them.
+10. **Out of scope:** 3D/WebGL anywhere except the S15 lobby, multiplayer, user accounts, a CMS, a vector database, microservices, a second repo. Do not add them.
 11. **No copyrighted characters or assets.** The mascot is original. Images are original, generated, or Wikimedia Commons with credits.
 12. **UI copy is in French.** Code, comments and docs are in English.
 
@@ -47,6 +47,7 @@ The deliverable is a **hosted web app** visited by the jury. Nothing else counts
 | Database | Supabase Postgres (EU region), accessed only from route handlers with the service-role key |
 | Tests | Vitest (unit tests for `lib/`), Playwright + `@axe-core/playwright` (smoke + accessibility) |
 | Hosting | Vercel, with a preview deploy for each PR and production on `main` |
+| 3D (S15 lobby only) | `three`, `@react-three/fiber`, `@react-three/drei`. Primitive and procedural geometry only: no imported models, no custom shaders. Never imported outside `components/lobby3d/`. |
 | Fonts | `next/font`: Raleway (display), Source Sans 3 (text), Atkinson Hyperlegible (legibility option) |
 
 Package manager: `pnpm`. Node: LTS.
@@ -105,7 +106,7 @@ app/
 components/
   MemoryFrame.tsx  ExhibitCard.tsx  FloorPlan.tsx  Timeline.tsx
   TourPlayer.tsx   A11yPanel.tsx    ShareLinks.tsx ListenButton.tsx
-  mascot/          copilot/         anomalies/
+  mascot/          copilot/         anomalies/       lobby3d/ (S15, the only 3D code)
 lib/
   museum/catalogue.ts             load + validate content, typed getters
   museum/search.ts                Fuse index
@@ -203,14 +204,15 @@ export function on(fn: (e: MuseumEvent) => void): () => void
 
 ```ts
 // lib/flags.ts
-export const flags = { mascot: true, fading: true, anomalies: true, copilot: true, guestbook: true } as const
+export const flags = { mascot: true, fading: true, anomalies: true, copilot: true, guestbook: true, immersive: true } as const
 ```
 
 ```ts
 // lib/prefs.ts: user settings, stored in localStorage under "mnemo:prefs", wrapped in try/catch
 type Prefs = { textSize: 0|1|2; contrast: boolean; legibleFont: boolean; lineSpacing: boolean;
                reducedMotion: boolean | 'system'; stableMemory: boolean;
-               mascot: { minimised: boolean; muted: boolean; level: 'discret'|'normal'|'bavard' } }
+               mascot: { minimised: boolean; muted: boolean; level: 'discret'|'normal'|'bavard' };
+               lobby: '3d' | '2d' }   // S15
 ```
 
 The settings apply as `data-*` attributes on `<html>`. CSS reads them. A tiny inline script in `<head>` applies them before paint, so there is no flash.
@@ -415,6 +417,40 @@ alter table page_views enable row level security;
 - `docs/conformite/`: a record of processing activities (Markdown table) + `CONFORMITE.md`, which converts to a PDF of **≤ 4 pages**. It must include the site URL, `/stats` access, the record, and the reasoning about consent and exemptions. **Every statement must match what the code actually does.**
 
 **Done when:** the browser network panel on `/` shows zero third-party requests before any click, and each sentence of the PDF has been checked against the code.
+
+### S15: Hall immersif, the 3D lobby (flag `immersive`; runs before S13)
+**An optional layer over the 2D hall, never a replacement.** It starts only after S7, since it reads integrity. One person, **4-hour time box**. If it isn't done by **03:30**, set `flags.immersive = false` and move on: nothing else depends on it.
+
+**Layout:** a hexagonal hall built from primitives (floor, 6 walls, ceiling ring), light fog, one ambient light plus a glow on the active door.
+- **6 doors on the 6 walls**, one per room in `rooms.yml`, each in its room's `colour`.
+- **Salle 7** is a smaller, half-hidden door in one corner. It comes from `content/anomalies.yml` (anomaly 3), **never from `rooms.yml`**, so it stays out of the menu, the 2D plan and the room pages. It links to the in-lore 404.
+- Eras and years are not doors: they stay on the timeline and in exhibit metadata.
+
+**Data flow (rule 4):** `app/page.tsx` (server) calls `getRooms()` and the Salle 7 entry from `lib/museum/anomalies.ts`, then passes plain props to the client component. The 3D code never reads files.
+
+**Fading cue:** a door is "faded" when the average integrity of its room's exhibits (`lib/museum/integrity.ts`) is below 50 %: dimmed, desaturated, with a slow, slight flicker. Salle 7 always flickers. With `stableMemory` or reduced motion: dimmed only, no flicker. If S7 isn't merged yet, every door is clear.
+
+**Loading and fallback:**
+- The 2D hall with the SVG `<FloorPlan>` is always server-rendered first. The 3D lobby is a client island loaded with `next/dynamic` and `ssr: false`, only after the page is idle.
+- It loads only on a **capable device**: WebGL available, viewport ≥ 1024px wide, `(pointer: fine)`, no `navigator.connection.saveData`. Otherwise the 2D plan stays.
+- On `webglcontextlost` or any render error (error boundary), switch to the 2D plan, never a black screen.
+- A **"Vue 2D" / "Vue immersive"** toggle is always visible and remembered in `prefs.lobby: '3d' | '2d'` (`lib/prefs.ts`).
+
+**Interaction and accessibility:**
+- Drag to turn (yaw only, or pitch clamped to ±10°). Mouse movement adds at most a slight drift. No drift under reduced motion.
+- The doors are **real HTML links in a list over the canvas** (`<nav aria-label="Salles du musée">`). Left/right arrows move focus between them (roving tabindex) and turn the camera to the focused door; Tab still works; Enter opens the room. Hover or focus shows the door's name, tagline and exhibit count as HTML.
+- The canvas has `aria-hidden="true"`, since the links carry all the content.
+- Clicking a door plays a camera move (≤ 600 ms) toward it, then calls `router.push('/salles/[room]')`, prefetched on hover. Under reduced motion it navigates immediately.
+
+**Files:** `components/lobby3d/` (`Lobby3D.tsx` client entry, `Scene.tsx`, `Door.tsx`, `useCapable.ts`, `DoorNav.tsx` HTML overlay), the hall wiring in `app/page.tsx`, the `immersive` flag, and `prefs.lobby`.
+
+**Done when:**
+- Lighthouse on `/` is unchanged from before S15 (the 3D loads after the page and isn't in the first bundle).
+- The whole lobby works by keyboard, and with a screen reader through the link list.
+- The "Vue 2D" choice persists across reloads.
+- With reduced motion, clicking a door opens the room at once.
+- `next build` passes with `immersive` set to `true` and to `false`, and with it `false` no 3D code ships to the browser.
+- On a phone, or with WebGL off, the 2D plan shows with no error.
 
 ### S13: Hardening and polish (starts 03:30 at the latest)
 - Security headers in `next.config`: CSP (self only, plus `connect-src 'self'`), `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options`, `Permissions-Policy`.

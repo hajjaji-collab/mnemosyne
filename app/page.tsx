@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ExhibitionSlot } from '@/components/ExhibitionSlot'
 import { FloorPlan } from '@/components/FloorPlan'
 import { getRoomCounts, getRooms } from '@/lib/museum/catalogue'
 
@@ -46,16 +47,14 @@ export default function Hall() {
         </ul>
       </section>
 
-      {/* S6 fills this slot with the current ephemeral exhibition. */}
-      <section aria-labelledby="titre-expo" className="rounded-lg border-2 border-dashed border-line p-6">
-        <h2 id="titre-expo" className="mb-2 text-2xl">
+      <section aria-labelledby="titre-expo" className="grid gap-4 rounded-lg border-2 border-line bg-panel p-6">
+        <h2 id="titre-expo" className="text-2xl">
           Exposition éphémère
         </h2>
-        <p className="mb-2">
-          Toutes les deux heures, une nouvelle exposition s&apos;ouvre et une autre s&apos;efface.
-        </p>
+        <p>Toutes les deux heures, une nouvelle exposition s&apos;ouvre et une autre s&apos;efface.</p>
+        <ExhibitionSlot />
         <p>
-          <Link href="/expositions">Voir le programme des expositions</Link>
+          <Link href="/expositions">Voir le programme de la journée</Link>
         </p>
       </section>
 
