@@ -2,7 +2,6 @@
 // Pure helpers + a tiny adapter. The registry itself is loaded by catalogue.ts (getAnomalies).
 
 export const ANOMALIES_KEY = 'mnemo:anomalies'
-export const HUNT_KEY = 'mnemo:hunt'
 
 /** Keeps unique, well-formed ids. */
 export function parseFound(raw: unknown): string[] {
