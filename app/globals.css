@@ -1,46 +1,83 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ */
-/* Design tokens                                                       */
+/* Design tokens: "old museum, modern memory"                          */
+/* Palette: a Renaissance gallery. Charcoal and ivory, stone grey, and */
+/* the painters' pigments: crimson, ochre gold, ultramarine, verdigris. */
 /* ------------------------------------------------------------------ */
 :root {
   color-scheme: light dark;
-  --night: #142a6e;
-  --ink-strong: #10183a;
-  --sun: #ffd23f;
-  --sun-ink: #1d1a05;
+  --night: #141312;
+  --ink-strong: #171512;
+  --sun: #d4a24c;
+  --sun-ink: #171512;
+  --crimson: #8e2b22;
+  --ochre: #c8913a;
+  --ultramarine: #2b4a8b;
+  --verdigris: #4e6a3f;
   --white: #ffffff;
 
-  --bg: var(--white);
-  --ink: var(--ink-strong);
-  --muted: #4a557a;
-  --panel: #f2f5fc;
-  --line: #d5dcee;
-  --link: #1b3a8f;
-  --focus: #1b3a8f;
+  /* Base palette (light: the museum by day) */
+  --base-bg: #efebe4;
+  --base-panel: #f6f3ee;
+  --base-surface: #fbfaf7;
+  --base-line: #d6cfc3;
+  --base-ink: var(--ink-strong);
+  --base-muted: #625c53;
+
+  --bg: var(--base-bg);
+  --panel: var(--base-panel);
+  --surface: var(--base-surface);
+  --line: var(--base-line);
+  --ink: var(--base-ink);
+  --muted: var(--base-muted);
+  --link: #8e2b22;
+  --focus: #2b4a8b;
   --focus-halo: var(--sun);
+  --brass: #9c722a;
+  --brass-soft: #e0cca6;
+  --room: var(--brass);
+  --room-ink: #ffffff;
+  --holo: linear-gradient(100deg, #3f62a8 0%, #a2352a 50%, #d4a24c 100%);
+  --pattern: none;
+  /* Room patterns, shared by room pages and the hall's portals */
+  --pattern-vivant: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96'><g fill='none' stroke='%234e6a3f' stroke-opacity='0.22' stroke-width='1.5'><path d='M0 96V48a48 48 0 0 1 96 0v48'/><path d='M48 96V60'/><path d='M24 96V66a24 24 0 0 1 48 0v30'/></g></svg>");
+  --pattern-climat: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='40'><g fill='none' stroke='%233a6380' stroke-opacity='0.22' stroke-width='1.5'><path d='M0 10q15-10 30 0t30 0 30 0 30 0'/><path d='M0 30q15-10 30 0t30 0 30 0 30 0'/></g></svg>");
+  --pattern-espace: radial-gradient(1.2px 1.2px at 12% 20%, #fff 60%, transparent), radial-gradient(1px 1px at 68% 38%, #fff 60%, transparent),
+    radial-gradient(1.5px 1.5px at 34% 72%, #ffe9b0 60%, transparent), radial-gradient(1px 1px at 86% 82%, #fff 60%, transparent),
+    radial-gradient(1px 1px at 52% 8%, #cfe0ff 60%, transparent);
+  --pattern-numerique: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56'><g fill='%235e2d50' fill-opacity='0.16'><rect x='6' y='6' width='6' height='10' rx='2'/><rect x='22' y='6' width='6' height='10' rx='2'/><rect x='38' y='26' width='6' height='10' rx='2'/><rect x='14' y='38' width='6' height='10' rx='2'/></g><path d='M0 28h18v-8h20' fill='none' stroke='%235e2d50' stroke-opacity='0.18' stroke-width='1.2'/></svg>");
+  --pattern-societe: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><g fill='%238e2b22'><rect x='1' y='1' width='22' height='22' rx='2' fill-opacity='0.10'/><rect x='25' y='25' width='22' height='22' rx='2' fill-opacity='0.10'/><rect x='25' y='1' width='22' height='22' rx='2' fill-opacity='0.04'/><rect x='1' y='25' width='22' height='22' rx='2' fill-opacity='0.04'/></g></svg>");
+  --pattern-curiosites: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><g fill='none' stroke='%23c8913a' stroke-opacity='0.16' stroke-width='1.2'><path d='M32 4l28 28-28 28L4 32z'/><circle cx='32' cy='32' r='6'/></g></svg>");
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 18px 40px -24px rgb(20 19 18 / 0.45);
 
-  --fait: #1f6b45;
-  --futur: #6a3fa0;
+  --fait: #3f5f33;
+  --futur: #2b4a8b;
 
-  --font-display: var(--font-raleway), "Source Sans 3", system-ui, sans-serif;
+  --font-display: var(--font-instrument), "Times New Roman", Georgia, serif;
   --font-text: var(--font-source-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, Consolas, monospace;
   --text-scale: 1;
   --leading: 1.6;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b1230;
-    --ink: #eef1fb;
-    --muted: #b4bddf;
-    --panel: #121b42;
-    --line: #2b3666;
-    --link: #a9c1ff;
+    /* The museum at night */
+    --base-bg: #121110;
+    --base-panel: #1a1917;
+    --base-surface: #211f1c;
+    --base-line: #35312c;
+    --base-ink: #efebe4;
+    --base-muted: #aca59a;
+    --link: #e6a88f;
     --focus: var(--sun);
-    --focus-halo: #0b1230;
-    --fait: #7fe0ac;
-    --futur: #d1b3ff;
+    --focus-halo: #121110;
+    --brass: #d4a95e;
+    --brass-soft: #5d4a2c;
+    --fait: #a9cf9a;
+    --futur: #aebff0;
+    --shadow: 0 18px 40px -24px rgb(0 0 0 / 0.8);
   }
 }
 
@@ -52,33 +89,114 @@
   --font-text: var(--font-atkinson), system-ui, sans-serif;
   --font-display: var(--font-atkinson), system-ui, sans-serif;
 }
-:root[data-contrast="true"] {
-  --bg: #000000;
-  --ink: #ffffff;
-  --muted: #ffffff;
-  --panel: #000000;
-  --line: #ffffff;
-  --link: #ffe86b;
-  --focus: #ffe86b;
-  --focus-halo: #000000;
-  --fait: #9cffc9;
-  --futur: #f0d9ff;
-}
 
 @theme inline {
   --color-bg: var(--bg);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-panel: var(--panel);
+  --color-surface: var(--surface);
   --color-line: var(--line);
   --color-link: var(--link);
   --color-night: var(--night);
   --color-sun: var(--sun);
   --color-sun-ink: var(--sun-ink);
+  --color-brass: var(--brass);
+  --color-room: var(--room);
   --color-fait: var(--fait);
   --color-futur: var(--futur);
   --font-display: var(--font-display);
   --font-sans: var(--font-text);
+  --font-mono: var(--font-mono);
+}
+
+/* ------------------------------------------------------------------ */
+/* Room ambiances. The page that shows a room (or one of its exhibits)  */
+/* carries data-room; the whole page, header included, takes its vibe. */
+/* Light rooms tint the museum's walls; two rooms are always dark.      */
+/* ------------------------------------------------------------------ */
+body:has([data-room]) {
+  --bg: color-mix(in oklab, var(--room) 9%, var(--base-bg));
+  --panel: color-mix(in oklab, var(--room) 5%, var(--base-panel));
+  --surface: color-mix(in oklab, var(--room) 3%, var(--base-surface));
+  --line: color-mix(in oklab, var(--room) 28%, var(--base-line));
+}
+/* I. La serre: fern green, wrought-iron greenhouse arches */
+body:has([data-room="vivant"]) {
+  --room: #4e6a3f;
+  --pattern: var(--pattern-vivant);
+}
+/* II. Le pavillon des vents: lapis sky, Art déco waves and sun rays */
+body:has([data-room="climat"]) {
+  --room: #3a6380;
+  --pattern: var(--pattern-climat);
+}
+/* III. L'observatoire: always night, ultramarine and ochre, a sky of stars */
+body:has([data-room="espace"]) {
+  --room: #d4a24c;
+  --room-ink: #101218;
+  --bg: #101218;
+  --panel: #161a24;
+  --surface: #1c2130;
+  --line: #2f3750;
+  --ink: #eeeae2;
+  --muted: #b3b2b8;
+  --link: #e8c27a;
+  --focus: var(--sun);
+  --focus-halo: #101218;
+  --brass: #d4a95e;
+  --fait: #a9cf9a;
+  --futur: #aebff0;
+  --pattern: var(--pattern-espace);
+}
+/* IV. Le cabinet des machines: Tyrian purple, Jacquard punch cards meet circuits */
+body:has([data-room="numerique"]) {
+  --room: #5e2d50;
+  --pattern: var(--pattern-numerique);
+}
+/* V. L'agora: crimson, a mosaic floor */
+body:has([data-room="societe"]) {
+  --room: #8e2b22;
+  --pattern: var(--pattern-societe);
+}
+/* VI. La chambre des merveilles: always dark walnut, brass, damask */
+body:has([data-room="curiosites"]) {
+  --room: #c8913a;
+  --room-ink: #16120e;
+  --bg: #16120e;
+  --panel: #1f1914;
+  --surface: #261f18;
+  --line: #3e3328;
+  --ink: #f0e9dc;
+  --muted: #c3b7a3;
+  --link: #e8b46a;
+  --focus: var(--sun);
+  --focus-halo: #16120e;
+  --brass: #d4a95e;
+  --fait: #a9cf9a;
+  --futur: #aebff0;
+  --pattern: var(--pattern-curiosites);
+}
+
+/* High contrast always wins over the room ambiances */
+:root[data-contrast="true"],
+:root[data-contrast="true"] body {
+  --bg: #000000;
+  --ink: #ffffff;
+  --muted: #ffffff;
+  --panel: #000000;
+  --surface: #000000;
+  --line: #ffffff;
+  --link: #ffe86b;
+  --focus: #ffe86b;
+  --focus-halo: #000000;
+  --brass: #ffffff;
+  --room: #ffe86b;
+  --room-ink: #000000;
+  --fait: #9cffc9;
+  --futur: #f0d9ff;
+  --pattern: none;
+  --holo: linear-gradient(#ffe86b, #ffe86b);
 }
 
 /* ------------------------------------------------------------------ */
@@ -95,18 +213,27 @@ body {
   font-family: var(--font-text);
   line-height: var(--leading);
   overflow-wrap: break-word;
+  overflow-x: clip;
 }
 
 h1, h2, h3 {
   font-family: var(--font-display);
-  font-weight: 800;
-  line-height: 1.15;
+  font-weight: 400;
+  font-synthesis: none; /* one weight only: never a fake bold */
+  line-height: 1.04;
+  letter-spacing: 0;
   text-wrap: balance;
 }
+/* The condensed display face reads small: give titles a little more size */
+h2 { font-size-adjust: 0.5; }
+h3 { font-size-adjust: 0.52; }
+/* The legibility option keeps its own bold headings */
+:root[data-legible-font="true"] :is(h1, h2, h3) { font-weight: 700; font-size-adjust: none; text-transform: none; }
 
 /* In a layer so Tailwind text-* utilities can override link colour */
 @layer base {
-  a { color: var(--link); text-decoration: underline; text-underline-offset: 0.18em; }
+  a { color: var(--link); text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
 }
 
 /* 3px visible focus ring, with a halo so it shows on any background */
@@ -131,9 +258,9 @@ h1, h2, h3 {
 .skip-link:focus { top: 0; }
 
 /* Readable measure for long text */
-.prose-museum { max-width: 70ch; }
+.prose-museum { max-width: 68ch; }
 .prose-museum p { margin-block: 0 1em; }
-.prose-museum h2 { font-size: 1.5rem; margin-block: 1.5em 0.5em; }
+.prose-museum h2 { font-size: 1.6rem; margin-block: 1.6em 0.5em; }
 
 /* Reduced motion: system preference, unless the visitor chose otherwise */
 @media (prefers-reduced-motion: reduce) {
@@ -178,7 +305,7 @@ h1, h2, h3 {
 .floor-plan-ground { fill: var(--panel); stroke: var(--line); stroke-width: 2; }
 .floor-plan-corridor { fill: var(--muted); font-size: 14px; font-weight: 700; letter-spacing: 0.08em; }
 .floor-plan-room text { fill: #ffffff; pointer-events: none; }
-.floor-plan-name { font-family: var(--font-display); font-weight: 800; font-size: 24px; }
+.floor-plan-name { font-family: var(--font-display); font-weight: 400; font-size: 28px; letter-spacing: 0.02em; }
 .floor-plan-number { font-size: 16px; font-weight: 700; }
 .floor-plan-room rect { stroke: transparent; stroke-width: 6; transition: filter 0.15s; }
 .floor-plan-room:hover rect { filter: brightness(1.18); }
@@ -430,13 +557,13 @@ body:has(.mnemo) { padding-bottom: 6rem; }
   background: var(--panel);
   font-weight: 700;
 }
-.lobby-toggle[aria-pressed="true"] { border-color: var(--focus); background: var(--focus); color: #ffffff; }
+.lobby-toggle[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
 .lobby-toggle[aria-pressed="true"]::before { content: "✓ "; }
 .lobby3d-frame {
   height: min(70vh, 560px);
   border-radius: 16px;
   overflow: hidden;
-  background: #10183a;
+  background: #141312;
   touch-action: pan-y;
   cursor: grab;
 }
@@ -450,7 +577,7 @@ body:has(.mnemo) { padding-bottom: 6rem; }
   margin: 0;
   padding: 0.25rem 0.75rem;
   border-radius: 999px;
-  background: rgb(16 24 58 / 0.8);
+  background: rgb(20 19 18 / 0.8);
   color: #ffffff;
   font-size: 0.875rem;
   pointer-events: none;
@@ -474,3 +601,297 @@ body:has(.mnemo) { padding-bottom: 6rem; }
 .lobby3d-info { padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 .lobby3d-info p { margin: 0; }
 .lobby3d-swatch { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; vertical-align: -0.1em; }
+
+/* ------------------------------------------------------------------ */
+/* Museum components: old (frames, cartels, brass rules, numerals)     */
+/* meets modern (pills, mono metadata, holographic 2046 line).         */
+/* ------------------------------------------------------------------ */
+
+/* Charcoal bands, like a gallery at night: header, hall hero, poster, footer.
+   They redefine the tokens, so everything inside stays readable. */
+.canto-dark,
+.site-header,
+.hall-hero,
+.site-footer {
+  --bg: #141312;
+  --panel: #1c1b19;
+  --surface: #23211e;
+  --line: #3a3631;
+  --ink: #efebe4;
+  --muted: #b2ab9f;
+  --link: #e8b88a;
+  --focus: var(--sun);
+  --focus-halo: #141312;
+  --brass: #d4a95e;
+  --brass-soft: #5d4a2c;
+  --fait: #a9cf9a;
+  --futur: #aebff0;
+  background-color: #141312;
+  color: var(--ink);
+}
+
+/* Header: a museum entrance with a fine brass rule */
+.site-header {
+  border-bottom: 1px solid var(--brass-soft);
+}
+.site-logo { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 0.6rem; }
+.site-logo:hover { text-decoration: none; }
+.site-logo-mark { width: 2.1rem; height: 2.1rem; flex: none; }
+.site-logo-word {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  line-height: 1;
+}
+.site-logo-sub { display: block; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.04em; color: var(--muted); margin-top: 0.3rem; }
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+.site-nav a:hover { background: color-mix(in oklab, var(--room) 14%, transparent); }
+.site-nav a[aria-current="page"] { background: var(--ink); color: var(--bg); }
+
+/* The holographic line: the one "2046" accent, used sparingly */
+.holo-line { height: 3px; background: var(--holo); border: 0; margin: 0; }
+
+/* Eyebrow labels: small caps, engraved */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 0;
+}
+.numeral {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.04em;
+}
+.meta { font-family: var(--font-mono); font-size: 0.9em; letter-spacing: 0.01em; }
+
+/* Ornament: a brass rule with a diamond in the middle */
+.ornament { display: flex; align-items: center; gap: 0.75rem; color: var(--brass); }
+.ornament::before, .ornament::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: 0.7; }
+.ornament > span { width: 0.55rem; height: 0.55rem; transform: rotate(45deg); border: 1px solid currentColor; }
+
+/* Buttons: modern pills */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.5rem 1.3rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.btn:hover { transform: translateY(-1px); text-decoration: none; }
+.btn-ghost { background: transparent; color: var(--ink); }
+.btn-ghost:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); }
+.btn-room { background: var(--room); border-color: var(--room); color: var(--room-ink); }
+
+/* Panels: paper with a fine brass edge */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+/* Frames: a painting frame (outer moulding + mat) around an image */
+.frame {
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 4px color-mix(in oklab, var(--room) 70%, var(--brass)), inset 0 0 0 5px var(--surface), var(--shadow);
+}
+.frame-mat { padding: 10px; background: color-mix(in oklab, var(--surface) 70%, var(--bg)); }
+.frame-mat img { display: block; }
+
+/* Cartel: the small label next to a museum piece */
+.cartel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--room);
+  border-radius: 2px 2px 10px 10px;
+  padding: 1rem 1.1rem;
+}
+
+/* Exhibit cards: framed works with a cartel under them */
+.exhibit-card { transition: transform 0.25s ease; }
+.exhibit-card:hover { transform: translateY(-4px); }
+.exhibit-card .frame { padding: 7px; }
+.exhibit-card .frame-mat { padding: 7px; }
+
+/* Missing image: a "restoration in progress" placeholder, never a broken image */
+.restoring {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 8 / 5;
+  width: 100%;
+  padding: 1rem;
+  text-align: center;
+  color: var(--muted);
+  background:
+    repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in oklab, var(--room) 10%, transparent) 14px 15px),
+    color-mix(in oklab, var(--room) 6%, var(--surface));
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+.restoring strong { display: block; font-family: var(--font-display); font-size: 1.35rem; font-weight: 400; color: var(--ink); }
+
+/* Room hero: full-bleed band with the room's pattern */
+.room-hero {
+  margin-top: -2rem;
+  position: relative;
+  isolation: isolate;
+  margin-inline: calc(50% - 50vw);
+  padding: clamp(2rem, 5vw, 4rem) calc(50vw - 50%);
+  border-bottom: 1px solid var(--line);
+}
+.room-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--pattern);
+  background-size: auto;
+  opacity: 1;
+}
+body:has([data-room="espace"]) .room-hero::before { background-size: 220px 220px; }
+.room-hero-numeral {
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 12vw, 8.5rem);
+  line-height: 0.8;
+  font-weight: 400;
+  color: var(--room);
+}
+
+/* Hall hero */
+.hall-hero {
+  position: relative;
+  isolation: isolate;
+  margin-inline: calc(50% - 50vw);
+  margin-top: -2rem;
+  padding: clamp(2.5rem, 6vw, 5rem) calc(50vw - 50%);
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+.hall-hero::before {
+  /* A colonnade: soft vertical pillars, like the hall of an old museum */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 55% 75% at 80% 35%, rgb(200 145 58 / 0.28), transparent 70%),
+    radial-gradient(ellipse 40% 60% at 10% 100%, rgb(142 43 34 / 0.22), transparent 70%),
+    repeating-linear-gradient(90deg, transparent 0 70px, rgb(212 169 94 / 0.07) 70px 72px, transparent 72px 140px);
+}
+.hall-title {
+  /* CANTO-style: tall capitals, set tight */
+  font-size: clamp(3rem, 8.5vw, 6.6rem);
+  line-height: 0.92;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+}
+.hall-title em { font-style: italic; text-transform: none; }
+.room-hero h1 { text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.95; font-size: clamp(3rem, 8vw, 5.6rem); }
+.holo-text {
+  /* As in a catalogue: the key words set in stone grey, italic */
+  color: var(--muted);
+  font-style: italic;
+}
+:root[data-contrast="true"] .holo-text { color: var(--ink); background: none; }
+
+/* Room portals on the hall: each one carries its room's ambiance */
+.portal {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.5rem;
+  min-height: 15rem;
+  padding: 1.25rem;
+  border-radius: 999px 999px 14px 14px;
+  border: 1px solid color-mix(in oklab, var(--portal) 45%, var(--line));
+  background: color-mix(in oklab, var(--portal) 10%, var(--surface));
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  padding-top: 3.2rem;
+  text-align: center;
+}
+.portal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--portal-pattern, none);
+  opacity: 0.9;
+}
+.portal:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.portal-numeral { font-family: var(--font-display); font-size: 2.6rem; line-height: 1; color: var(--portal); }
+.portal-dark { --ink: #efebe4; --muted: #c2bbaf; background: var(--portal-bg); color: #efebe4; border-color: color-mix(in oklab, var(--portal) 45%, #000); }
+.portal-dark .text-muted { color: #c2bbaf; }
+.portal-dark .card-link { color: #ffffff; }
+:root[data-contrast="true"] .portal { background: #000; color: #fff; border-color: #fff; }
+:root[data-contrast="true"] .portal::before { display: none; }
+
+/* Poster: the ephemeral exhibition */
+.poster {
+  position: relative;
+  border-radius: 14px;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: radial-gradient(ellipse 70% 90% at 100% 0%, rgb(142 43 34 / 0.35), transparent 70%), var(--night);
+  color: #efebe4;
+  overflow: hidden;
+}
+.poster::after { content: ""; position: absolute; inset: auto 0 0 0; height: 4px; background: var(--holo); }
+.poster a { color: #e8b88a; }
+.poster .text-muted { color: #b2ab9f; }
+:root[data-contrast="true"] .poster { background: #000; border: 2px solid #fff; }
+
+/* Exhibit page layout: the framed piece and its cartel side by side on wide screens */
+@media (min-width: 960px) {
+  .exhibit-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .exhibit-layout .cartel { position: sticky; top: 1.5rem; }
+}
+
+/* Exhibit story: a drop cap on the first paragraph, like an old catalogue */
+.exhibit-story > p:first-child::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-size: 3.6em;
+  line-height: 0.85;
+  padding: 0.08em 0.12em 0 0;
+  color: var(--room);
+}
+.memory-frame-image { border-radius: 2px; }
+
+/* Portal colours and patterns per room (the hall and /salles) */
+.portal[data-portal="vivant"] { --portal: #4e6a3f; --portal-pattern: var(--pattern-vivant); }
+.portal[data-portal="climat"] { --portal: #3a6380; --portal-pattern: var(--pattern-climat); }
+.portal[data-portal="espace"] { --portal: #d4a24c; --portal-bg: #101218; --portal-pattern: var(--pattern-espace); background-size: 220px 220px; }
+.portal[data-portal="numerique"] { --portal: #5e2d50; --portal-pattern: var(--pattern-numerique); }
+.portal[data-portal="societe"] { --portal: #8e2b22; --portal-pattern: var(--pattern-societe); }
+.portal[data-portal="curiosites"] { --portal: #c8913a; --portal-bg: #16120e; --portal-pattern: var(--pattern-curiosites); }
+/* Room names on the portals read as titles, not links */
+.portal .card-link { color: var(--ink); text-decoration: none; }
+.portal-dark .portal-numeral { color: var(--portal); }
+.portal[data-portal="espace"]::before { background-size: 220px 220px; }

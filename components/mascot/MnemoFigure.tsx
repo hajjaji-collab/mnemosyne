@@ -15,26 +15,26 @@ export function MnemoFigure({ pose, strangerInReflection, reflectionAnomaly }: P
   return (
     <svg viewBox="0 0 64 80" className="mnemo-figure h-full w-full" aria-hidden="true" data-pose={pose}>
       {/* caps */}
-      <rect x="6" y="2" width="52" height="8" rx="3" fill="#7a5a12" />
-      <rect x="6" y="70" width="52" height="8" rx="3" fill="#7a5a12" />
+      <rect x="6" y="2" width="52" height="8" rx="3" fill="#86601f" />
+      <rect x="6" y="70" width="52" height="8" rx="3" fill="#86601f" />
       {/* glass */}
       <path
         d="M12 10 H52 C52 26 38 32 34 40 C38 48 52 54 52 70 H12 C12 54 26 48 30 40 C26 32 12 26 12 10 Z"
         fill="#eef6ff"
-        stroke="#142a6e"
+        stroke="#141312"
         strokeWidth="2.5"
       />
       {/* sand gathers at the TOP: it flows upward */}
-      <path d="M15 12 H49 C48 20 40 25 32 28 C24 25 16 20 15 12 Z" fill="#ffd23f" />
-      <g className="mnemo-sand" fill="#e0a800">
+      <path d="M15 12 H49 C48 20 40 25 32 28 C24 25 16 20 15 12 Z" fill="#e0b25a" />
+      <g className="mnemo-sand" fill="#c8913a">
         <circle cx="32" cy="44" r="1.2" />
         <circle cx="32" cy="38" r="1.2" />
         <circle cx="32" cy="32" r="1.2" />
       </g>
-      <path d="M20 66 C22 60 42 60 44 66 Z" fill="#ffd23f" opacity="0.5" />
+      <path d="M20 66 C22 60 42 60 44 66 Z" fill="#e0b25a" opacity="0.5" />
 
       {/* face on the lower bulb */}
-      <g className="mnemo-face" fill="#10183a" stroke="#10183a" strokeLinecap="round">
+      <g className="mnemo-face" fill="#141312" stroke="#141312" strokeLinecap="round">
         {pose === 'happy' ? (
           <>
             <path d="M22 54 q3 -4 6 0" fill="none" strokeWidth="2" />
@@ -64,9 +64,9 @@ export function MnemoFigure({ pose, strangerInReflection, reflectionAnomaly }: P
       <g data-anomaly={reflectionAnomaly} className="mnemo-reflection">
         <path d="M44 14 C44 20 40 24 37 26" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" opacity="0.9" />
         {strangerInReflection ? (
-          <g fill="#5b3a8f">
+          <g fill="#8e2b22">
             <circle cx="46" cy="58" r="2.2" />
-            <path d="M43 62 h6" stroke="#5b3a8f" strokeWidth="1.2" />
+            <path d="M43 62 h6" stroke="#8e2b22" strokeWidth="1.2" />
           </g>
         ) : (
           <g fill="#9fb3d9">

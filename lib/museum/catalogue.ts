@@ -44,6 +44,12 @@ export const RoomInfo = z.object({
   tagline: z.string().min(2),
   colour: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   order: z.number().int(),
+  /** Roman numeral shown on doors and room headers (I–VI). */
+  numeral: z.string().regex(/^[IVX]+$/),
+  /** Name of the room's ambiance, e.g. "La serre". */
+  vibe: z.string().min(2),
+  /** One sentence describing the décor, read on the room's page. */
+  decor: z.string().min(10),
   floorPlan: z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() }),
 })
 export type RoomInfo = z.infer<typeof RoomInfo>
@@ -231,6 +237,11 @@ export function getExhibits(filter: ExhibitFilter = {}): Exhibit[] {
   return catalogue()
     .exhibits.filter((e) => (!filter.room || e.room === filter.room) && (!filter.kind || e.kind === filter.kind))
     .sort((a, b) => a.year - b.year || a.title.localeCompare(b.title, 'fr'))
+}
+
+/** True when the exhibit's image file exists in public/. Missing images get a "restoration" placeholder. */
+export function hasImage(exhibit: Pick<Exhibit, 'image'>): boolean {
+  return fs.existsSync(path.join(process.cwd(), 'public', exhibit.image))
 }
 
 export function getExhibit(slug: string): Exhibit | undefined {

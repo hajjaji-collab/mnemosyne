@@ -65,3 +65,47 @@ export class CameraRig {
     return { yaw: this.yaw + (motion ? this.drift : 0), flyIndex: this.fly?.index ?? null, flyT }
   }
 }
+
+// ---- Room galleries ----
+
+/** One exhibit as a 3D gallery needs it: plain data from the server. */
+export type GalleryWork = {
+  slug: string
+  title: string
+  year: number
+  href: string
+  /** Image path, or null while the image is being restored. */
+  image: string | null
+}
+
+export type GalleryRoom = { id: string; name: string; numeral: string; vibe: string; colour: string }
+
+export const GALLERY = { W: 14, D: 10, H: 4.6 } as const
+export const GALLERY_EYE: [number, number, number] = [0, 1.65, 2.2]
+
+/** Where a frame hangs on the U path (left wall, back wall, right wall) and which way it faces. */
+export function framePlacement(i: number, n: number): { position: [number, number, number]; rotationY: number } {
+  const { W, D } = GALLERY
+  const back = Math.max(1, Math.ceil(n / 3))
+  const left = Math.ceil((n - back) / 2)
+  const right = n - back - left
+  const y = 1.75
+  if (i < left) {
+    // Left wall, from the entrance toward the back.
+    const z = D / 2 - 2.2 - ((D - 3.6) / Math.max(1, left)) * (i + 0.5)
+    return { position: [-W / 2 + 0.08, y, z], rotationY: Math.PI / 2 }
+  }
+  if (i < left + back) {
+    const k = i - left
+    const x = -W / 2 + 2 + ((W - 4) / back) * (k + 0.5)
+    return { position: [x, y, -D / 2 + 0.08], rotationY: 0 }
+  }
+  const k = i - left - back
+  const z = -D / 2 + 1.4 + ((D - 3.6) / Math.max(1, right)) * (k + 0.5)
+  return { position: [W / 2 - 0.08, y, z], rotationY: -Math.PI / 2 }
+}
+
+/** The yaw a camera at the eye needs to face a point. */
+export function yawTo(point: [number, number, number]): number {
+  return Math.atan2(-(point[0] - GALLERY_EYE[0]), -(point[2] - GALLERY_EYE[2]))
+}

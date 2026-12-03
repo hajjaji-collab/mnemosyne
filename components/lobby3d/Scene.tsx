@@ -10,7 +10,7 @@ const WALL_H = 4.2
 const RADIUS = APOTHEM / Math.cos(Math.PI / 6) // centre to corner
 const SIDE = RADIUS // a regular hexagon's side equals its radius
 const EYE = new Vector3(0, 1.7, 0)
-const NIGHT = '#10183a'
+const NIGHT = '#141312'
 
 type Props = {
   doors: LobbyDoor[]
@@ -66,16 +66,16 @@ export function Scene({ doors, yaws, faded, active, rig, motion, stable, onHover
       {/* Floor and ceiling: flat hexagonal prisms */}
       <mesh position={[0, -0.05, 0]}>
         <cylinderGeometry args={[RADIUS, RADIUS, 0.1, 6, 1, false, Math.PI / 6]} />
-        <meshStandardMaterial color="#1c2a5c" />
+        <meshStandardMaterial color="#2b2824" />
       </mesh>
       <mesh position={[0, WALL_H + 0.05, 0]}>
         <cylinderGeometry args={[RADIUS, RADIUS, 0.1, 6, 1, false, Math.PI / 6]} />
-        <meshStandardMaterial color="#0d1433" />
+        <meshStandardMaterial color="#121110" />
       </mesh>
       {/* Ceiling ring */}
       <mesh position={[0, WALL_H - 0.3, 0]} rotation={[Math.PI / 2, 0, Math.PI / 6]}>
         <torusGeometry args={[RADIUS * 0.55, 0.06, 6, 6]} />
-        <meshStandardMaterial color="#ffd23f" emissive="#ffd23f" emissiveIntensity={0.5} />
+        <meshStandardMaterial color="#d4a24c" emissive="#d4a24c" emissiveIntensity={0.5} />
       </mesh>
 
       {/* Six walls */}
@@ -84,7 +84,7 @@ export function Scene({ doors, yaws, faded, active, rig, motion, stable, onHover
         return (
           <mesh key={k} position={along(yaw, APOTHEM + 0.1, WALL_H / 2)} rotation={[0, yaw, 0]}>
             <boxGeometry args={[SIDE + 0.2, WALL_H, 0.2]} />
-            <meshStandardMaterial color="#2e3f80" />
+            <meshStandardMaterial color="#4a433a" />
           </mesh>
         )
       })}

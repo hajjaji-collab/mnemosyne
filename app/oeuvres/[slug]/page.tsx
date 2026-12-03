@@ -7,7 +7,7 @@ import { MemoryFrame } from '@/components/MemoryFrame'
 import { ReadTracker } from '@/components/ReadTracker'
 import { ShareLinks } from '@/components/ShareLinks'
 import { ShiftingCaption } from '@/components/anomalies/ShiftingCaption'
-import { anomalyOn, getExhibit, getExhibits, getNeighbours, getRoom } from '@/lib/museum/catalogue'
+import { anomalyOn, getExhibit, getExhibits, getNeighbours, getRoom, hasImage } from '@/lib/museum/catalogue'
 import { toBlocks } from '@/lib/museum/markdown'
 import { absoluteUrl } from '@/lib/site'
 
@@ -44,7 +44,7 @@ export default async function ExhibitPage({ params }: PageProps<'/oeuvres/[slug]
   ]
 
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-10" data-room={exhibit.room}>
       <nav aria-label="Fil d'Ariane" className="text-sm">
         <Link href="/">Hall</Link>
         {room && (
@@ -57,54 +57,73 @@ export default async function ExhibitPage({ params }: PageProps<'/oeuvres/[slug]
         <span aria-current="page">{exhibit.title}</span>
       </nav>
 
-      <article className="grid gap-6" aria-labelledby="titre-oeuvre">
-        <MemoryFrame slug={exhibit.slug} src={exhibit.image} alt={exhibit.alt} caption={caption} priority />
+      <article className="grid gap-10" aria-labelledby="titre-oeuvre">
+        <div className="exhibit-layout grid gap-6">
+          <MemoryFrame
+            slug={exhibit.slug}
+            src={exhibit.image}
+            alt={exhibit.alt}
+            caption={caption}
+            available={hasImage(exhibit)}
+            priority
+          />
 
-        <header className="grid gap-2">
-          <h1 id="titre-oeuvre" className="text-3xl sm:text-4xl">
-            {exhibit.title}
-          </h1>
-          <p className="text-lg text-muted">
-            <span className="sr-only">Année : </span>
-            <span data-anomaly={yearAnomaly?.id}>{exhibit.year}</span> · {exhibit.who}
-          </p>
-          <p className="flex flex-wrap items-center gap-3">
-            <KindBadge kind={exhibit.kind} />
-            <ListenButton slug={exhibit.slug} paragraphs={spoken} />
-          </p>
-        </header>
+          <header className="cartel grid gap-3">
+            {room && (
+              <p className="eyebrow">
+                Salle <span className="numeral">{room.numeral}</span> · {room.vibe}
+              </p>
+            )}
+            <h1 id="titre-oeuvre" className="text-3xl sm:text-4xl">
+              {exhibit.title}
+            </h1>
+            <p className="text-muted">
+              <span className="sr-only">Année : </span>
+              <span className="meta text-ink" data-anomaly={yearAnomaly?.id}>
+                {exhibit.year}
+              </span>{' '}
+              · {exhibit.who}
+            </p>
+            <p className="flex flex-wrap items-center gap-3">
+              <KindBadge kind={exhibit.kind} />
+              <ListenButton slug={exhibit.slug} paragraphs={spoken} />
+            </p>
+            <div className="ornament" aria-hidden="true">
+              <span />
+            </div>
+            <section aria-labelledby="en-bref">
+              <h2 id="en-bref" className="eyebrow mb-1">
+                En bref
+              </h2>
+              <p className="m-0 text-lg">{exhibit.falc}</p>
+            </section>
+          </header>
+        </div>
 
-        <section aria-labelledby="en-bref" className="prose-museum rounded-lg border border-line bg-panel p-4">
-          <h2 id="en-bref" className="!mt-0 text-xl">
-            En bref
-          </h2>
-          <p className="!mb-0 text-lg">{exhibit.falc}</p>
-        </section>
-
-        <div className="prose-museum">
+        <div className="prose-museum exhibit-story mx-auto w-full">
           {blocks.map((block, i) =>
             block.type === 'heading' ? <h2 key={i}>{block.text}</h2> : <p key={i}>{block.text}</p>,
           )}
+
+          {exhibit.sources.length > 0 && (
+            <section aria-labelledby="sources">
+              <h2 id="sources">Sources</h2>
+              <ul className="list-disc pl-6">
+                {exhibit.sources.map((url) => (
+                  <li key={url}>
+                    <a href={url} rel="noopener noreferrer">
+                      {url}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <p className="mt-6 text-sm text-muted">
+            Crédit image : <span data-anomaly={creditAnomaly?.id}>{exhibit.credit}</span>
+          </p>
         </div>
-
-        {exhibit.sources.length > 0 && (
-          <section aria-labelledby="sources" className="prose-museum">
-            <h2 id="sources">Sources</h2>
-            <ul className="list-disc pl-6">
-              {exhibit.sources.map((url) => (
-                <li key={url}>
-                  <a href={url} rel="noopener noreferrer">
-                    {url}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <p className="text-sm text-muted">
-          Crédit image : <span data-anomaly={creditAnomaly?.id}>{exhibit.credit}</span>
-        </p>
         <ReadTracker slug={exhibit.slug} />
       </article>
 
@@ -116,7 +135,7 @@ export default async function ExhibitPage({ params }: PageProps<'/oeuvres/[slug]
                 <Link
                   href={`/oeuvres/${prev.slug}`}
                   rel="prev"
-                  className="flex min-h-11 flex-col rounded-lg border border-line bg-panel p-4 no-underline hover:border-ink"
+                  className="panel flex min-h-11 flex-col p-4 no-underline hover:border-ink"
                 >
                   <span className="text-sm text-muted">
                     <span aria-hidden="true">← </span>Souvenir précédent
@@ -130,7 +149,7 @@ export default async function ExhibitPage({ params }: PageProps<'/oeuvres/[slug]
                 <Link
                   href={`/oeuvres/${next.slug}`}
                   rel="next"
-                  className="flex min-h-11 flex-col rounded-lg border border-line bg-panel p-4 text-right no-underline hover:border-ink"
+                  className="panel flex min-h-11 flex-col p-4 text-right no-underline hover:border-ink"
                 >
                   <span className="text-sm text-muted">
                     Souvenir suivant<span aria-hidden="true"> →</span>

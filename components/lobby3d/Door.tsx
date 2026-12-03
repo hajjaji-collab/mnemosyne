@@ -19,7 +19,7 @@ type Props = {
 }
 
 const GREY = new Color('#6b6f80')
-const PANEL = new Color('#0b1230')
+const PANEL = new Color('#141312')
 
 /** One door: a coloured frame, a glowing panel and small pips giving the room number. Primitives only. */
 export function Door({ door, number, position, yaw, active, faded, flicker, onHover, onSelect }: Props) {
