@@ -1,6 +1,6 @@
 id: heros-anonymes
 title: Les héros anonymes
-minutes: 10
+minutes: 15
 intro: Derrière chaque grande réussite, des milliers de personnes dont on ne retient pas le nom. Cette visite leur rend hommage.
 steps:
   - exhibit: ville-energie-positive
@@ -9,3 +9,7 @@ steps:
     narration: Pour un hélicoptère sur Mars, il a fallu des centaines d'ingénieures et d'ingénieurs, et des années de tests dans des chambres à vide, loin des caméras.
   - exhibit: crispr-cas9
     narration: Deux noms ont reçu le prix Nobel. Mais l'outil a été affiné par des milliers de laboratoires, d'étudiantes et d'étudiants dans le monde entier.
+  - exhibit: fin-du-paludisme
+    narration: Mon souvenir le plus émouvant. Le paludisme n'a pas été vaincu par une star, mais par des agentes et agents de santé qui frappaient à chaque porte, chaque jour.
+  - exhibit: droit-a-reparer
+    narration: Dernier arrêt, dans un atelier de quartier. Ici, les héros ont un tournevis à la main et réparent le grille-pain du voisin. C'est comme ça qu'on a arrêté de jeter.
