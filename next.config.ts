@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -11,6 +10,19 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  // Room filters keep the public "?kind=" URL, but serve a statically generated page,
+  // so the filter works without JS (reading searchParams would make the page stream).
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: "/salles/:room",
+          has: [{ type: "query", key: "kind", value: "(?<kind>fait|futur)" }],
+          destination: "/salles/:room/filtre/:kind",
+        },
+      ],
+    };
   },
 };
 

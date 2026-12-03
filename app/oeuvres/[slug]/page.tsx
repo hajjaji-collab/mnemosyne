@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { KindBadge } from '@/components/KindBadge'
 import { getExhibit, getExhibits, getRoom } from '@/lib/museum/catalogue'
 import { toBlocks } from '@/lib/museum/markdown'
 
@@ -85,19 +86,5 @@ export default async function ExhibitPage({ params }: PageProps<'/oeuvres/[slug]
 
       <p className="text-sm text-muted">Crédit image : {exhibit.credit}</p>
     </article>
-  )
-}
-
-function KindBadge({ kind }: { kind: 'fait' | 'futur' }) {
-  const fait = kind === 'fait'
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-0.5 text-sm font-bold ${
-        fait ? 'border-fait text-fait' : 'border-futur text-futur'
-      }`}
-    >
-      <span aria-hidden="true">{fait ? '✔' : '✧'}</span>
-      {fait ? 'Fait réel' : 'Souvenir du futur'}
-    </span>
   )
 }

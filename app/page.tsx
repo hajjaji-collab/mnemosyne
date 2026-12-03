@@ -1,33 +1,44 @@
 import Link from 'next/link'
-import { getExhibits, getRooms } from '@/lib/museum/catalogue'
+import { FloorPlan } from '@/components/FloorPlan'
+import { getRoomCounts, getRooms } from '@/lib/museum/catalogue'
 
-// S0 hall: intro + plain room list. S1 replaces the list with the SVG floor plan.
 export default function Hall() {
   const rooms = getRooms()
-  const exhibits = getExhibits()
+  const counts = getRoomCounts()
 
   return (
-    <div className="grid gap-10">
+    <div className="grid gap-12">
       <section aria-labelledby="titre-hall" className="prose-museum">
-        <h1 id="titre-hall" className="mb-4 text-4xl">
+        <p className="!mb-2 font-bold uppercase tracking-widest text-muted">Retour de 2046</p>
+        <h1 id="titre-hall" className="mb-4 text-4xl sm:text-5xl">
           Bienvenue à MNÉMOSYNE
         </h1>
         <p className="text-lg">
           Je reviens de 2046. J&apos;ai vu ce que l&apos;humanité a réussi entre 2006 et 2046, et j&apos;ai
           voulu le garder dans un musée. Mais mes souvenirs du futur commencent déjà à s&apos;effacer.
-          Aidez-moi à les garder vivants : lisez-les, écoutez-les, visitez-les.
+        </p>
+        <p className="text-lg">
+          Aidez-moi à les garder vivants : lisez-les, écoutez-les, visitez-les. Chaque souvenir lu
+          retrouve ses couleurs.
         </p>
       </section>
 
-      <section id="salles" aria-labelledby="titre-salles">
-        <h2 id="titre-salles" className="mb-4 text-2xl">
-          Les salles
+      <section id="salles" aria-labelledby="titre-salles" className="grid scroll-mt-4 gap-4">
+        <h2 id="titre-salles" className="text-3xl">
+          Le plan du musée
         </h2>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <p className="text-muted">Six salles, de 2006 à 2046. Choisissez une porte.</p>
+        <nav aria-label="Plan du musée" className="mx-auto w-full max-w-3xl">
+          <FloorPlan rooms={rooms} counts={counts} />
+        </nav>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Les salles en liste">
           {rooms.map((room) => (
-            <li key={room.id} className="rounded-lg border border-line bg-panel p-4">
+            <li key={room.id} className="rounded-lg border border-line border-l-8 bg-panel p-4" style={{ borderLeftColor: room.colour }}>
               <h3 className="text-lg">
-                <Link href={`/salles/${room.id}`}>{room.name}</Link>
+                <Link href={`/salles/${room.id}`}>
+                  <span className="sr-only">Salle {room.order} : </span>
+                  {room.name}
+                </Link>
               </h3>
               <p className="text-muted">{room.tagline}</p>
             </li>
@@ -35,17 +46,61 @@ export default function Hall() {
         </ul>
       </section>
 
-      <section aria-labelledby="titre-oeuvres">
-        <h2 id="titre-oeuvres" className="mb-4 text-2xl">
-          Quelques souvenirs
+      {/* S6 fills this slot with the current ephemeral exhibition. */}
+      <section aria-labelledby="titre-expo" className="rounded-lg border-2 border-dashed border-line p-6">
+        <h2 id="titre-expo" className="mb-2 text-2xl">
+          Exposition éphémère
         </h2>
-        <ul className="list-disc pl-6">
-          {exhibits.map((e) => (
-            <li key={e.slug}>
-              <Link href={`/oeuvres/${e.slug}`}>{e.title}</Link> ({e.year})
-            </li>
-          ))}
+        <p className="mb-2">
+          Toutes les deux heures, une nouvelle exposition s&apos;ouvre et une autre s&apos;efface.
+        </p>
+        <p>
+          <Link href="/expositions">Voir le programme des expositions</Link>
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-entrees" className="grid gap-4">
+        <h2 id="titre-entrees" className="sr-only">
+          Autres façons de visiter
+        </h2>
+        <ul className="grid gap-6 md:grid-cols-2">
+          <li className="card relative rounded-lg bg-night p-6 text-white">
+            <p className="mb-1 text-3xl" aria-hidden="true">
+              ⧗
+            </p>
+            <h3 className="mb-2 text-2xl">
+              <Link href="/visites" className="card-link text-white">
+                Les visites guidées
+              </Link>
+            </h3>
+            <p>Laissez-vous guider, de l&apos;express en 5 minutes aux héros anonymes.</p>
+          </li>
+          <li className="card relative rounded-lg bg-sun p-6 text-sun-ink">
+            <p className="mb-1 text-3xl" aria-hidden="true">
+              ⟶
+            </p>
+            <h3 className="mb-2 text-2xl">
+              <Link href="/frise" className="card-link text-sun-ink">
+                La frise 2006–2046
+              </Link>
+            </h3>
+            <p>Quarante ans d&apos;un coup d&apos;œil, avant et après aujourd&apos;hui.</p>
+          </li>
         </ul>
+      </section>
+
+      <section aria-labelledby="titre-copilote" className="prose-museum rounded-lg border border-line bg-panel p-6">
+        <h2 id="titre-copilote" className="!mt-0 text-2xl">
+          Mnémo prépare votre visite
+        </h2>
+        <p>
+          Dites-moi combien de temps vous avez et ce qui vous intéresse : je vous propose un parcours
+          dans la collection et je réponds à vos questions sur les souvenirs exposés. Rien d&apos;autre,
+          et sans garder de trace de vous.
+        </p>
+        <p className="!mb-0">
+          <Link href="/copilote">Préparer ma visite avec Mnémo</Link>
+        </p>
       </section>
     </div>
   )
