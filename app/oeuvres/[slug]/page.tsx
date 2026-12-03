@@ -6,7 +6,8 @@ import { ListenButton } from '@/components/ListenButton'
 import { MemoryFrame } from '@/components/MemoryFrame'
 import { ReadTracker } from '@/components/ReadTracker'
 import { ShareLinks } from '@/components/ShareLinks'
-import { getExhibit, getExhibits, getNeighbours, getRoom } from '@/lib/museum/catalogue'
+import { ShiftingCaption } from '@/components/anomalies/ShiftingCaption'
+import { anomalyOn, getExhibit, getExhibits, getNeighbours, getRoom } from '@/lib/museum/catalogue'
 import { toBlocks } from '@/lib/museum/markdown'
 import { absoluteUrl } from '@/lib/site'
 
@@ -27,6 +28,14 @@ export default async function ExhibitPage({ params }: PageProps<'/oeuvres/[slug]
   const room = getRoom(exhibit.room)
   const { prev, next } = getNeighbours(slug)
   const blocks = toBlocks(exhibit.body)
+  const yearAnomaly = anomalyOn(exhibit, 'exhibit-year')
+  const captionAnomaly = anomalyOn(exhibit, 'exhibit-caption')
+  const creditAnomaly = anomalyOn(exhibit, 'exhibit-credit')
+  const caption = captionAnomaly?.variants?.length ? (
+    <ShiftingCaption id={captionAnomaly.id} slug={exhibit.slug} variants={captionAnomaly.variants} />
+  ) : (
+    `Souvenir de ${exhibit.year}${room ? `, salle ${room.name}` : ''}.`
+  )
   const spoken = [
     exhibit.title,
     `${exhibit.year}. ${exhibit.who}.`,
@@ -49,7 +58,7 @@ export default async function ExhibitPage({ params }: PageProps<'/oeuvres/[slug]
       </nav>
 
       <article className="grid gap-6" aria-labelledby="titre-oeuvre">
-        <MemoryFrame src={exhibit.image} alt={exhibit.alt} priority />
+        <MemoryFrame slug={exhibit.slug} src={exhibit.image} alt={exhibit.alt} caption={caption} priority />
 
         <header className="grid gap-2">
           <h1 id="titre-oeuvre" className="text-3xl sm:text-4xl">
@@ -57,7 +66,7 @@ export default async function ExhibitPage({ params }: PageProps<'/oeuvres/[slug]
           </h1>
           <p className="text-lg text-muted">
             <span className="sr-only">Année : </span>
-            {exhibit.year} · {exhibit.who}
+            <span data-anomaly={yearAnomaly?.id}>{exhibit.year}</span> · {exhibit.who}
           </p>
           <p className="flex flex-wrap items-center gap-3">
             <KindBadge kind={exhibit.kind} />
@@ -93,7 +102,9 @@ export default async function ExhibitPage({ params }: PageProps<'/oeuvres/[slug]
           </section>
         )}
 
-        <p className="text-sm text-muted">Crédit image : {exhibit.credit}</p>
+        <p className="text-sm text-muted">
+          Crédit image : <span data-anomaly={creditAnomaly?.id}>{exhibit.credit}</span>
+        </p>
         <ReadTracker slug={exhibit.slug} />
       </article>
 
