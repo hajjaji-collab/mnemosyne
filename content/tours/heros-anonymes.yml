@@ -1,0 +1,11 @@
+id: heros-anonymes
+title: Les héros anonymes
+minutes: 10
+intro: Derrière chaque grande réussite, des milliers de personnes dont on ne retient pas le nom. Cette visite leur rend hommage.
+steps:
+  - exhibit: ville-energie-positive
+    narration: Aucune statue sur la place. La ville à énergie positive, ce sont des électriciennes, des urbanistes, des voisins qui ont isolé leurs toits un par un.
+  - exhibit: ingenuity-mars
+    narration: Pour un hélicoptère sur Mars, il a fallu des centaines d'ingénieures et d'ingénieurs, et des années de tests dans des chambres à vide, loin des caméras.
+  - exhibit: crispr-cas9
+    narration: Deux noms ont reçu le prix Nobel. Mais l'outil a été affiné par des milliers de laboratoires, d'étudiantes et d'étudiants dans le monde entier.
