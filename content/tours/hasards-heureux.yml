@@ -1,0 +1,9 @@
+id: hasards-heureux
+title: Les hasards heureux
+minutes: 10
+intro: Des découvertes que personne n'avait vraiment prévues. Une visite sur la curiosité, les détours et la chance qui sourit aux esprits préparés.
+steps:
+  - exhibit: crispr-cas9
+    narration: Au départ, personne ne cherchait un outil d'édition génétique. On étudiait simplement comment les bactéries se défendent contre les virus. La réponse a changé la médecine.
+  - exhibit: ingenuity-mars
+    narration: Ingenuity devait voler cinq fois, à titre de démonstration. Il a volé plus de soixante-dix fois. Parfois, le plus beau résultat d'une expérience, c'est qu'elle dure.
