@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#142a6e"/><stop offset="1" stop-color="#0b1230"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <g fill="#fff" opacity=".6"><circle cx="90" cy="80" r="2"/><circle cx="300" cy="520" r="2"/><circle cx="1100" cy="90" r="2"/><circle cx="1000" cy="560" r="2"/><circle cx="640" cy="60" r="1.5"/></g>
+  <g transform="translate(860 115) scale(5)">
+    <rect x="6" y="2" width="52" height="8" rx="3" fill="#ffd23f"/>
+    <rect x="6" y="70" width="52" height="8" rx="3" fill="#ffd23f"/>
+    <path d="M12 10 H52 C52 26 38 32 34 40 C38 48 52 54 52 70 H12 C12 54 26 48 30 40 C26 32 12 26 12 10 Z" fill="#eef6ff" stroke="#ffd23f" stroke-width="2"/>
+    <path d="M15 12 H49 C48 20 40 25 32 28 C24 25 16 20 15 12 Z" fill="#ffd23f"/>
+    <circle cx="25" cy="53" r="3.2" fill="#fff" stroke="#10183a" stroke-width="1.2"/><circle cx="39" cy="53" r="3.2" fill="#fff" stroke="#10183a" stroke-width="1.2"/>
+    <circle cx="25.8" cy="53.5" r="1.6" fill="#10183a"/><circle cx="39.8" cy="53.5" r="1.6" fill="#10183a"/>
+    <path d="M27 59 q5 5 10 0" fill="none" stroke="#10183a" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <text x="80" y="250" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="96" letter-spacing="4">MNÉMOSYNE</text>
+  <text x="80" y="330" fill="#ffd23f" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="42">Le musée des souvenirs du futur</text>
+  <text x="80" y="400" fill="#d5dcee" font-family="Arial, Helvetica, sans-serif" font-size="32">Les réussites de l’humanité, 2006–2046.</text>
+  <text x="80" y="445" fill="#d5dcee" font-family="Arial, Helvetica, sans-serif" font-size="32">Mes souvenirs s’effacent : aidez-moi à les garder.</text>
+  <text x="80" y="560" fill="#b4bddf" font-family="Arial, Helvetica, sans-serif" font-size="26">Nuit de l’Info 2026</text>
+</svg>
