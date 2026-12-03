@@ -58,6 +58,21 @@ export function parseIntegrity(raw: unknown): IntegrityState {
   return out
 }
 
+/** Value now without recording anything: unseen exhibits count at their seed value. */
+export function peek(state: IntegrityState, slug: string, now: number): number {
+  const record = state[slug]
+  return record ? integrityAt(record, now) : seedIntegrity(slug)
+}
+
+/** Average integrity of a group of exhibits (a room), 100 when the group is empty. */
+export function averageIntegrity(state: IntegrityState, slugs: string[], now: number): number {
+  if (slugs.length === 0) return 100
+  return Math.round(slugs.reduce((sum, slug) => sum + peek(state, slug, now), 0) / slugs.length)
+}
+
+/** A room door looks faded below this average. */
+export const DOOR_FADED = 50
+
 // ---------------------------------------------------------------------------
 // localStorage adapter (browser only, wrapped in try/catch)
 // ---------------------------------------------------------------------------
@@ -89,4 +104,10 @@ export function readIntegrity(slug: string, now = Date.now()): number {
 /** Brings an exhibit back to 100 for this visitor. */
 export function restoreIntegrity(slug: string, now = Date.now()): void {
   save(restore(load(), slug, now))
+}
+
+/** Average integrity of each room for this visitor, without recording first sightings. */
+export function readRoomIntegrity(rooms: Record<string, string[]>, now = Date.now()): Record<string, number> {
+  const state = load()
+  return Object.fromEntries(Object.entries(rooms).map(([id, slugs]) => [id, averageIntegrity(state, slugs, now)]))
 }
