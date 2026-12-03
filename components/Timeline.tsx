@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import type { RoomInfo } from '@/lib/museum/catalogue'
+import { anomalyOn, type RoomInfo } from '@/lib/museum/catalogue'
 import type { TimelineLayout } from '@/lib/museum/timeline'
 
 type Props = { layout: TimelineLayout; rooms: RoomInfo[]; room?: RoomInfo }
@@ -64,15 +64,20 @@ export function Timeline({ layout, rooms, room }: Props) {
               </li>
             ) : (
               <li
-                key={entry.year}
-                className={`timeline-year ${entry.year > 2026 ? 'is-futur' : 'is-fait'}`}
+                key={entry.anomaly ? `${entry.year}-${entry.anomaly}` : entry.year}
+                className={`timeline-year ${entry.year > 2026 ? 'is-futur' : 'is-fait'}${entry.anomaly ? ' is-echo' : ''}`}
+                data-anomaly={entry.anomaly}
                 style={{ '--col': entry.column } as CSSProperties}
               >
                 <h2 className="timeline-year-label">{entry.year}</h2>
                 <ul className="grid gap-2">
                   {entry.exhibits.map((e) => (
                     <li key={e.slug}>
-                      <Link href={`/oeuvres/${e.slug}`} className="timeline-item">
+                      <Link
+                        href={`/oeuvres/${e.slug}`}
+                        className="timeline-item"
+                        data-anomaly={anomalyOn(e, 'exhibit-year')?.id}
+                      >
                         <span aria-hidden="true">{e.kind === 'fait' ? '✔ ' : '✧ '}</span>
                         {e.title}
                         <span className="sr-only">{e.kind === 'fait' ? ' (fait réel)' : ' (souvenir du futur)'}</span>

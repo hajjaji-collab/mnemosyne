@@ -4,12 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "pnpm validate:content && next build",
+    "build": "pnpm validate:content && pnpm gen:anomalies && next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "validate:content": "tsx scripts/validate-content.ts",
+    "gen:anomalies": "tsx scripts/gen-anomalies-doc.ts",
     "images": "node scripts/build-images.mjs"
   },
   "dependencies": {

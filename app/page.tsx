@@ -1,11 +1,13 @@
 import Link from 'next/link'
 import { ExhibitionSlot } from '@/components/ExhibitionSlot'
 import { FloorPlan } from '@/components/FloorPlan'
-import { getRoomCounts, getRooms } from '@/lib/museum/catalogue'
+import { anomalyAt, getRoomCounts, getRooms } from '@/lib/museum/catalogue'
 
 export default function Hall() {
   const rooms = getRooms()
   const counts = getRoomCounts()
+  const salle7 = anomalyAt('floor-plan')
+  const door = salle7?.href ? { id: salle7.id, label: salle7.label ?? 'Porte', href: salle7.href } : undefined
 
   return (
     <div className="grid gap-12">
@@ -30,7 +32,7 @@ export default function Hall() {
         </h2>
         <p className="text-muted">Six salles, de 2006 à 2046. Choisissez une porte.</p>
         <nav aria-label="Plan du musée" className="mx-auto w-full max-w-3xl">
-          <FloorPlan rooms={rooms} counts={counts} />
+          <FloorPlan rooms={rooms} counts={counts} door={door} />
         </nav>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Les salles en liste">
           {rooms.map((room) => (

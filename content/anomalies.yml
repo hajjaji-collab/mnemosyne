@@ -1,0 +1,51 @@
+# "Bug dans la matrice": 7 deliberate inconsistencies that fit the lore.
+# Each one is marked in the page with data-anomaly="<id>" so the hunt mode can detect it.
+# `target` tells the code where the anomaly lives. Never list these on /jury.
+- id: annee-2051
+  target: exhibit-year
+  where: Salle Espace, souvenir « L'ascenseur vers l'orbite » (page, carte et frise)
+  what: Le souvenir est daté de 2051, alors que le narrateur revient de 2046.
+  intent: Le narrateur se souvient d'un événement qu'il n'a pas pu vivre. Sa mémoire déborde de sa propre ligne de temps.
+  hint: Un souvenir est plus jeune que celui qui le raconte.
+- id: double-2033
+  target: timeline
+  where: La frise, année 2033
+  what: L'année 2033 apparaît deux fois sur la frise.
+  intent: Une année vécue deux fois. Le narrateur hésite entre deux versions de la même année.
+  hint: Sur la frise, une année a un écho.
+- id: salle-7
+  target: floor-plan
+  where: Le plan du Hall, coin en bas à droite
+  what: Une petite porte « Salle 7 » apparaît sur le plan alors que le musée n'a que six salles. Elle mène à une page introuvable.
+  intent: Une salle que le musée a oubliée, ou qui n'existe pas encore.
+  hint: Comptez les portes du plan.
+  label: Salle 7
+  href: /salles/7
+- id: legende-changeante
+  target: exhibit-caption
+  where: Cabinet des curiosités, souvenir « La bibliothèque qui oublie »
+  what: La légende sous l'image change à chaque visite (trois versions).
+  intent: Le narrateur ne se souvient jamais deux fois de la même façon.
+  hint: Une légende ne dit pas la même chose quand on revient.
+  variants:
+    - Photographiée un matin de printemps, salle de lecture nord.
+    - Photographiée un soir d'hiver, salle de lecture sud.
+    - Je ne me souviens plus quand j'ai pris cette image.
+- id: horloge-inversee
+  target: footer-clock
+  where: Le pied de page, dans le Cabinet des curiosités
+  what: L'horloge du pied de page tourne à l'envers dans le Cabinet des curiosités.
+  intent: Dans la salle des choses étranges, le temps remonte vers 2046.
+  hint: Regardez l'heure dans la salle la plus étrange.
+- id: reflet-mnemo
+  target: mascot
+  where: Mnémo, la mascotte, quand le visiteur reste inactif
+  what: Le reflet de Mnémo montre un autre visage pendant un instant.
+  intent: Mnémo n'est peut-être pas tout à fait celui qu'il prétend être.
+  hint: Attendez sans bouger et regardez bien Mnémo.
+- id: credit-nuitudiant
+  target: exhibit-credit
+  where: Cabinet des curiosités, souvenir « La nuit qui n'a jamais fini »
+  what: L'image est créditée à « Un·e Nuitudiant·e anonyme, nuit du 3 décembre 2026 », une personne qui n'existe pas encore pour le narrateur.
+  intent: Quelqu'un de cette nuit-ci a laissé une trace dans le futur.
+  hint: Lisez les crédits de la salle la plus étrange.

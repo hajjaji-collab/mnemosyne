@@ -266,3 +266,60 @@ h1, h2, h3 {
   }
   :root[data-contrast="true"] .timeline-today { outline: 3px solid var(--ink); }
 }
+
+/* ------------------------------------------------------------------ */
+/* Fading memories (components/MemoryFrame.tsx). Only the image fades. */
+/* --integrity: 15–100, set by the client from lib/museum/integrity.ts */
+/* ------------------------------------------------------------------ */
+.memory-frame-image {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+.memory-frame-image img { display: block; transition: filter 1.2s ease; }
+.memory-frame[data-fading] .memory-frame-image img {
+  --loss: calc(100 - var(--integrity, 100));
+  filter: grayscale(calc(var(--loss) * 1.15%)) contrast(calc(1 - var(--loss) * 0.005)) blur(calc(var(--loss) * 0.028px));
+}
+/* Static grain: an inline SVG noise texture, no network request */
+.memory-frame[data-fading] .memory-frame-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: calc((100 - var(--integrity, 100)) / 100 * 0.55);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  transition: opacity 1.2s ease;
+}
+/* Subtle glitch on weak memories; the global reduced-motion rules switch it off */
+@keyframes memory-glitch {
+  0%, 94%, 100% { transform: none; clip-path: none; }
+  95% { transform: translateX(-4px); clip-path: inset(18% 0 52% 0); }
+  97% { transform: translateX(3px); clip-path: inset(60% 0 12% 0); }
+}
+.memory-frame[data-fading="low"] .memory-frame-image img { animation: memory-glitch 7s steps(1) infinite; }
+
+.memory-label-stable { display: none; }
+/* "Mémoire stable": every image fully clear */
+:root[data-stable-memory="true"] .memory-frame .memory-frame-image img { filter: none; animation: none; }
+:root[data-stable-memory="true"] .memory-frame .memory-frame-image::after { display: none; }
+:root[data-stable-memory="true"] .memory-label-value { display: none; }
+:root[data-stable-memory="true"] .memory-label-stable { display: inline; }
+
+/* ------------------------------------------------------------------ */
+/* Anomaly hunt (components/anomalies/)                                */
+/* ------------------------------------------------------------------ */
+:root[data-hunt="true"] main,
+:root[data-hunt="true"] footer { cursor: help; }
+:root[data-hunt="true"] main a,
+:root[data-hunt="true"] footer a { cursor: help; }
+.floor-plan-door rect { fill: var(--muted); opacity: 0.55; }
+.floor-plan-door text { fill: var(--bg); font-size: 11px; font-weight: 800; pointer-events: none; }
+.floor-plan-door:hover rect,
+.floor-plan-door:focus-visible rect { opacity: 1; stroke: var(--sun); stroke-width: 3; }
+.floor-plan-door:focus { outline: none; box-shadow: none; }
+.timeline-year.is-echo .timeline-year-label { font-style: italic; }
+@media (min-width: 768px) {
+  .timeline > li.is-echo { grid-row: 2; margin-top: 0.75rem; }
+}
