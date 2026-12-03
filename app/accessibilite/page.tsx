@@ -61,6 +61,11 @@ export default function Page() {
         <li>La lecture à voix haute dépend des voix installées sur votre appareil ; elle peut être absente.</li>
         <li>Les tests avec lecteur d&apos;écran ont été courts et faits sur un seul couple navigateur et lecteur.</li>
         <li>
+          Le jeu « Signaler une anomalie » demande JavaScript. Certaines anomalies sont du texte simple : au clavier
+          seul, seules celles placées sur des liens peuvent être signalées. Le jeu est facultatif et ne cache aucun
+          contenu.
+        </li>
+        <li>
           Le copilote Mnémo et le livre d&apos;or ont besoin du réseau ; s&apos;ils ne répondent pas, un message le
           dit.
         </li>

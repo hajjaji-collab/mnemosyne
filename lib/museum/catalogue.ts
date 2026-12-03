@@ -3,6 +3,7 @@ import path from 'node:path'
 import matter from 'gray-matter'
 import YAML from 'yaml'
 import { z } from 'zod'
+import { flags } from '../flags'
 import { assertFullDay, type Exhibition as EphemeralExhibition } from './schedule'
 
 // ---------------------------------------------------------------------------
@@ -69,6 +70,28 @@ export const EphemeralSchema = z.array(
   }),
 )
 
+export const AnomalyTarget = z.enum([
+  'exhibit-year',
+  'exhibit-caption',
+  'exhibit-credit',
+  'timeline',
+  'floor-plan',
+  'footer-clock',
+  'mascot',
+])
+export const Anomaly = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  target: AnomalyTarget,
+  where: z.string().min(5),
+  what: z.string().min(10),
+  intent: z.string().min(10),
+  hint: z.string().min(5),
+  label: z.string().optional(),
+  href: z.string().startsWith('/').optional(),
+  variants: z.array(z.string().min(5)).optional(),
+})
+export type Anomaly = z.infer<typeof Anomaly>
+
 // ---------------------------------------------------------------------------
 // Loading (build time / server only)
 // ---------------------------------------------------------------------------
@@ -80,6 +103,7 @@ type Catalogue = {
   exhibits: Exhibit[]
   tours: Tour[]
   ephemeral: EphemeralExhibition[]
+  anomalies: Anomaly[]
 }
 
 /** Formats a Zod error as "file: field: message" lines. */
@@ -144,7 +168,20 @@ export function loadCatalogue(dir: string = CONTENT_DIR): Catalogue {
     }
   }
 
+  const anomaliesFile = path.join(dir, 'anomalies.yml')
+  const anomalies = fs.existsSync(anomaliesFile)
+    ? parseWith(z.array(Anomaly), anomaliesFile, YAML.parse(fs.readFileSync(anomaliesFile, 'utf8')))
+    : []
+
   // Cross-file checks
+  const anomalyIds = new Set(anomalies.map((a) => a.id))
+  for (const e of exhibits) {
+    if (e.anomaly && !anomalyIds.has(e.anomaly)) {
+      throw new Error(
+        `Invalid content in content/exhibits/${e.slug}.md:\n  - anomaly: unknown id "${e.anomaly}" (see content/anomalies.yml)`,
+      )
+    }
+  }
   const slugs = new Set<string>()
   for (const e of exhibits) {
     if (slugs.has(e.slug)) throw new Error(`Duplicate exhibit slug "${e.slug}"`)
@@ -166,7 +203,7 @@ export function loadCatalogue(dir: string = CONTENT_DIR): Catalogue {
     }
   }
 
-  return { rooms, exhibits, tours, ephemeral }
+  return { rooms, exhibits, tours, ephemeral, anomalies }
 }
 
 let cached: Catalogue | undefined
@@ -216,13 +253,48 @@ export function getNeighbours(slug: string): { prev?: Exhibit; next?: Exhibit } 
   return { prev: inRoom[i - 1], next: inRoom[i + 1] }
 }
 
-/** Exhibits grouped by year, ascending. */
-export function getTimeline(filter: ExhibitFilter = {}): { year: number; exhibits: Exhibit[] }[] {
-  const byYear = new Map<number, Exhibit[]>()
+export type TimelineGroup = { year: number; exhibits: Exhibit[]; anomaly?: string }
+
+/**
+ * Exhibits grouped by year, ascending. An exhibit carrying a "timeline" anomaly
+ * gets its own group, so its year shows up a second time on the frise.
+ */
+export function getTimeline(filter: ExhibitFilter = {}): TimelineGroup[] {
+  const timelineAnomalies = new Set(getActiveAnomalies().filter((a) => a.target === 'timeline').map((a) => a.id))
+  const groups = new Map<string, TimelineGroup>()
   for (const e of getExhibits(filter)) {
-    byYear.set(e.year, [...(byYear.get(e.year) ?? []), e])
+    const echo = e.anomaly && timelineAnomalies.has(e.anomaly) ? e.anomaly : undefined
+    const key = echo ? `${e.year}:${echo}` : String(e.year)
+    const group = groups.get(key) ?? { year: e.year, exhibits: [], ...(echo ? { anomaly: echo } : {}) }
+    group.exhibits.push(e)
+    groups.set(key, group)
   }
-  return [...byYear.entries()].sort(([a], [b]) => a - b).map(([year, exhibits]) => ({ year, exhibits }))
+  return [...groups.values()].sort((a, b) => a.year - b.year || Number(!!a.anomaly) - Number(!!b.anomaly))
+}
+
+/** The "Bug dans la matrice" registry (content/anomalies.yml). */
+export function getAnomalies(): Anomaly[] {
+  return catalogue().anomalies
+}
+
+export function getAnomaly(id: string | undefined): Anomaly | undefined {
+  return id ? catalogue().anomalies.find((a) => a.id === id) : undefined
+}
+
+/** The registry, or nothing when the `anomalies` flag is off. */
+export function getActiveAnomalies(): Anomaly[] {
+  return flags.anomalies ? getAnomalies() : []
+}
+
+/** The anomaly an element should carry (data-anomaly), if this exhibit has one at that target. */
+export function anomalyOn(exhibit: Exhibit, target: Anomaly['target']): Anomaly | undefined {
+  const anomaly = flags.anomalies ? getAnomaly(exhibit.anomaly) : undefined
+  return anomaly?.target === target ? anomaly : undefined
+}
+
+/** The anomaly that lives at a site-wide target (floor plan, footer clock, mascot). */
+export function anomalyAt(target: Anomaly['target']): Anomaly | undefined {
+  return getActiveAnomalies().find((a) => a.target === target)
 }
 
 /** Image credits, one entry per exhibit, sorted by title. */

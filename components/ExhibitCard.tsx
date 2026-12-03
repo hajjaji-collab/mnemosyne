@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import type { Exhibit } from '@/lib/museum/catalogue'
+import { anomalyOn, type Exhibit } from '@/lib/museum/catalogue'
 import { KindBadge } from './KindBadge'
 
 /** Card for a grid of exhibits. The title link covers the whole card (one tab stop). */
@@ -24,7 +24,7 @@ export function ExhibitCard({ exhibit, headingLevel = 'h2' }: { exhibit: Exhibit
         </Heading>
         <p className="text-muted">
           <span className="sr-only">Année : </span>
-          {exhibit.year}
+          <span data-anomaly={anomalyOn(exhibit, 'exhibit-year')?.id}>{exhibit.year}</span>
         </p>
         <p className="mt-auto">
           <KindBadge kind={exhibit.kind} size="sm" />

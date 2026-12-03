@@ -53,7 +53,7 @@ export default async function TourStepPage({ params }: PageProps<'/visites/[tour
       </section>
 
       <article aria-labelledby="titre-etape" className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start">
-        <MemoryFrame src={exhibit.image} alt={exhibit.alt} sizes="(min-width: 768px) 440px, 100vw" />
+        <MemoryFrame slug={exhibit.slug} src={exhibit.image} alt={exhibit.alt} sizes="(min-width: 768px) 440px, 100vw" />
         <div className="grid gap-2">
           <h2 id="titre-etape" className="text-2xl">
             {exhibit.title}

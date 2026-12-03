@@ -19,7 +19,18 @@ function wrap(label: string): string[] {
  * Inline SVG plan of the museum (600 × 400 viewBox, coordinates from rooms.yml).
  * Each room is a plain <a> with a visible text label, so it works without JS and by keyboard.
  */
-export function FloorPlan({ rooms, counts }: { rooms: RoomInfo[]; counts: Partial<Record<string, number>> }) {
+type Door = { id: string; label: string; href: string }
+
+export function FloorPlan({
+  rooms,
+  counts,
+  door,
+}: {
+  rooms: RoomInfo[]
+  counts: Partial<Record<string, number>>
+  /** A half-hidden extra door from the anomaly registry (never from rooms.yml). */
+  door?: Door
+}) {
   return (
     <svg
       viewBox="0 0 600 400"
@@ -58,6 +69,14 @@ export function FloorPlan({ rooms, counts }: { rooms: RoomInfo[]; counts: Partia
           </a>
         )
       })}
+      {door && (
+        <a href={door.href} className="floor-plan-door" data-anomaly={door.id} aria-label={door.label}>
+          <rect x="582" y="187" width="16" height="26" rx="3" />
+          <text x="590" y="204" textAnchor="middle" aria-hidden="true">
+            7
+          </text>
+        </a>
+      )}
     </svg>
   )
 }

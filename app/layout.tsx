@@ -2,6 +2,9 @@ import type { Metadata } from 'next'
 import { Atkinson_Hyperlegible, Raleway, Source_Sans_3 } from 'next/font/google'
 import Link from 'next/link'
 import { A11yPanel } from '@/components/A11yPanel'
+import { AnomalyHunt } from '@/components/anomalies/AnomalyHunt'
+import { FooterClock } from '@/components/anomalies/FooterClock'
+import { anomalyAt, getActiveAnomalies } from '@/lib/museum/catalogue'
 import { PREFS_INLINE_SCRIPT } from '@/lib/prefs'
 import './globals.css'
 
@@ -40,6 +43,8 @@ const footerLinks = [
 ] as const
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
+  const anomalyCount = getActiveAnomalies().length
+  const clockAnomaly = anomalyAt('footer-clock')?.id
   return (
     <html
       lang="fr"
@@ -73,7 +78,8 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
                 ))}
               </ul>
             </nav>
-            <div className="ml-auto">
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {anomalyCount > 0 && <AnomalyHunt total={anomalyCount} />}
               <A11yPanel />
             </div>
           </div>
@@ -94,6 +100,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
                 ))}
               </ul>
             </nav>
+            <FooterClock reverseIn="/salles/curiosites" anomaly={clockAnomaly} />
             <p className="mt-3 text-muted">
               MNÉMOSYNE, un musée des souvenirs du futur. Nuit de l&apos;Info 2026.
             </p>

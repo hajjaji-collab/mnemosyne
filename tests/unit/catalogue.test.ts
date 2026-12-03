@@ -49,6 +49,7 @@ describe('catalogue validation', () => {
   function fixture(frontmatter: string): string {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mnemo-'))
     fs.copyFileSync(path.join(process.cwd(), 'content/rooms.yml'), path.join(dir, 'rooms.yml'))
+    fs.copyFileSync(path.join(process.cwd(), 'content/anomalies.yml'), path.join(dir, 'anomalies.yml'))
     fs.mkdirSync(path.join(dir, 'exhibits'))
     const body = 'Un texte suffisamment long pour passer la validation du corps de la fiche.'
     fs.writeFileSync(path.join(dir, 'exhibits', 'test-oeuvre.md'), `---\n${frontmatter}\n---\n${body}\n`)
@@ -86,6 +87,11 @@ describe('catalogue validation', () => {
     const late = valid.map((l) => (l === 'year: 2030' ? 'year: 2051' : l))
     expect(() => loadCatalogue(fixture(late.join('\n')))).toThrow(/year out of range/)
     fs.rmSync(dir!, { recursive: true, force: true })
-    expect(loadCatalogue(fixture([...late, 'anomaly: date-2051'].join('\n'))).exhibits[0].year).toBe(2051)
+    expect(loadCatalogue(fixture([...late, 'anomaly: annee-2051'].join('\n'))).exhibits[0].year).toBe(2051)
+  })
+
+  it('rejects an anomaly id that is not in the registry', () => {
+    const d = fixture([...valid, 'anomaly: inconnue'].join('\n'))
+    expect(() => loadCatalogue(d)).toThrow(/test-oeuvre\.md[\s\S]*unknown id "inconnue"/)
   })
 })
