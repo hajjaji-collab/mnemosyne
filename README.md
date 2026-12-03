@@ -2,6 +2,7 @@
 
 A web museum of humanity's achievements between 2006 and 2046, as remembered by someone who came back from 2046, and whose memories are fading. Nuit de l'Info 2026, subject 1 ("Musée").
 
+- **Jury:** start at [`/jury`](https://<app>.vercel.app/jury) on the live site.
 - Build rules and slice plan: [`AGENTS.md`](AGENTS.md)
 - Architecture for humans: [`docs/architecture.html`](docs/architecture.html)
 
@@ -21,8 +22,35 @@ pnpm dev
 | `pnpm build` | validates `content/` (fails with the file name), then `next build` |
 | `pnpm test` | Vitest unit tests for `lib/` |
 | `pnpm lint` | ESLint |
+| `pnpm test:e2e` | Playwright + axe against `$BASE_URL` (default `http://localhost:3000`); `E2E_DB=1` and `MCP_WRITE_TOKEN` enable the database tests |
 | `pnpm images` | converts the original SVG art in `art/exhibits/` to WebP in `public/exhibits/` |
+| `pnpm gen:anomalies` | writes `docs/BUG-DANS-LA-MATRICE.md` from `content/anomalies.yml` (runs before every build) |
+| `pnpm conformite:pdf` | renders `docs/conformite/CONFORMITE.md` to a PDF (fails above 4 pages) |
 
 ## Content
 
 Exhibits live in `content/exhibits/<slug>.md` (front matter + Markdown body), rooms in `content/rooms.yml`. The schema is in `lib/museum/catalogue.ts` and in `AGENTS.md` §6.
+
+## Architecture
+
+One core, many surfaces: all logic lives in `lib/` and every surface is a thin layer over it.
+
+| Surface | Entry | Core |
+|---|---|---|
+| Pages (static, work without JS) | `app/**/page.tsx` | `lib/museum/*` (catalogue, timeline, tours, schedule, integrity) |
+| Copilot | `/copilote`, `POST /api/copilot` | `lib/ai/*`, `lib/museum/planVisit.ts`, `lib/museum/search.ts` |
+| Guestbook and counter | `/souvenirs`, `/stats`, `/api/memories`, `/api/hit` | `lib/db/*` (Supabase over REST, server only) |
+| MCP server | `/api/mcp` | `lib/mcp/*` |
+
+Client features never import each other: they talk through `lib/events.ts`. Each défi has a switch in `lib/flags.ts`.
+
+## Environment
+
+See `.env.example`. Every variable is optional locally: without `AI_*` the copilot uses its no-AI mode, without `SUPABASE_*` the guestbook and stats show an in-lore error state, without `MCP_WRITE_TOKEN` the MCP server is read-only. Run `docs/supabase.sql` once in a Supabase project created in an EU region.
+
+## Docs
+
+- [`docs/COPILOTE.md`](docs/COPILOTE.md): the copilot and the 3 jury test queries
+- [`docs/MCP.md`](docs/MCP.md): MCP tools and client setup
+- [`docs/conformite/`](docs/conformite/): record of processing and the « Conforme by design » file
+- [`docs/BUG-DANS-LA-MATRICE.md`](docs/BUG-DANS-LA-MATRICE.md): the hidden anomalies (spoilers!)
