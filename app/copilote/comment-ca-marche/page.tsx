@@ -1,12 +1,10 @@
-import { connection } from 'next/server'
 import Link from 'next/link'
-import { Suspense } from 'react'
 import { aiDescription } from '@/lib/ai/copilot'
 
 export const metadata = { title: 'Comment fonctionne le copilote' }
 
-async function Provider() {
-  await connection() // read env at request time, not at build time
+/** Reads the server env at build time: on Vercel, changing a variable means a redeploy anyway. */
+function Provider() {
   const ai = aiDescription()
   return ai.configured ? (
     <p>
@@ -31,9 +29,7 @@ export default function Page() {
       </p>
 
       <h2>Le modèle utilisé</h2>
-      <Suspense fallback={<p>Chargement…</p>}>
-        <Provider />
-      </Suspense>
+      <Provider />
       <p>
         Le copilote appelle un modèle de langage léger via une API compatible OpenAI, sur une offre gratuite. Le
         fournisseur recommandé par l&apos;équipe est Mistral AI (entreprise française, données traitées dans
