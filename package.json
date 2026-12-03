@@ -11,7 +11,8 @@
     "test:e2e": "playwright test",
     "validate:content": "tsx scripts/validate-content.ts",
     "gen:anomalies": "tsx scripts/gen-anomalies-doc.ts",
-    "images": "node scripts/build-images.mjs"
+    "images": "node scripts/build-images.mjs",
+    "conformite:pdf": "node scripts/conformite-pdf.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

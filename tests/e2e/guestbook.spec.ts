@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-// Needs a Supabase project (or the local mock) behind the server; otherwise the in-lore error state shows.
+// Needs a Supabase project (or a local PostgREST mock) behind the server: run with E2E_DB=1.
+test.skip(!process.env.E2E_DB, 'set E2E_DB=1 when the server has a database')
+
 test('a memory posted without JS appears on /souvenirs, and the visit shows on /stats', async ({ browser }) => {
   const noJs = await browser.newContext({ javaScriptEnabled: false })
   const page = await noJs.newPage()

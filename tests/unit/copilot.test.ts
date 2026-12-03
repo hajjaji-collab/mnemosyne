@@ -138,3 +138,12 @@ describe('rate limit', () => {
     expect(rateLimit('1.2.3.4', 10, 61_000).ok).toBe(true)
   })
 })
+
+describe('rate limit memory', () => {
+  it('forgets a key after a quiet minute', () => {
+    rateLimit('5.6.7.8', 1, 1_000_000)
+    expect(rateLimit('5.6.7.8', 1, 1_000_001).ok).toBe(false)
+    rateLimit('autre', 1, 1_100_000) // triggers the sweep
+    expect(rateLimit('5.6.7.8', 1, 1_100_001).ok).toBe(true)
+  })
+})
