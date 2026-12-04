@@ -14,7 +14,7 @@ test.describe('desktop', () => {
   test('the 3D lobby loads after the 2D plan and works by keyboard', async ({ page }) => {
     await page.goto('/')
     // Server-rendered 2D plan first (also what no-JS visitors get).
-    await expect(doors(page)).toHaveCount(7, { timeout: 10_000 })
+    await expect(doors(page)).toHaveCount(6, { timeout: 10_000 })
     await expect(page.locator('.lobby3d canvas')).toHaveCount(1)
     await doors(page).first().focus()
     await page.keyboard.press('ArrowRight')
@@ -37,7 +37,7 @@ test.describe('desktop', () => {
   test('with reduced motion, a door opens the room at once', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
-    await expect(doors(page)).toHaveCount(7, { timeout: 10_000 })
+    await expect(doors(page)).toHaveCount(6, { timeout: 10_000 })
     await doors(page).nth(2).click()
     await expect(page).toHaveURL(/\/salles\/espace$/)
   })

@@ -294,7 +294,7 @@ Each slice: create a branch `sN-short-name`, implement it, run `pnpm build && pn
 **Anomalies:** 7 deliberate inconsistencies that fit the lore, are discoverable without being obvious, and are listed in `content/anomalies.yml`:
 1. An exhibit dated **2051** (after 2046).
 2. The year **2033 appears twice** on the timeline.
-3. The floor plan has a door to **"Salle 7"**, which leads to the in-lore 404.
+3. ~~The floor plan has a door to **"Salle 7"**~~ — removed by the team (the page had no content); 6 anomalies remain.
 4. One exhibit's caption **changes on each visit** (one of 3 variants).
 5. The footer clock **runs backwards** in the Cabinet des curiosités.
 6. Mnémo's reflection shows **a different face** for one frame when idle.

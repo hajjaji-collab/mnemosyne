@@ -12,7 +12,7 @@ It reuses the S15 lobby (`Lobby3D`) and the room galleries (`Room3D`); nothing i
 | Where | What they see | How they act |
 |---|---|---|
 | Page top | Intro, then **"Entrer dans le musée en 3D"**. three.js loads only after this click. | Click or Enter |
-| Hall | Six doors. Above each: `SALLE I`, the room's name and **its years** (`2006 – 2038`). A hidden Salle 7 door (anomaly 3). | Drag to turn; click a door; or Tab to the door list, `←` `→`, Enter |
+| Hall | Six doors. Above each: `SALLE I`, the room's name and **its years** (`2006 – 2038`). | Drag to turn; click a door; or Tab to the door list, `←` `→`, Enter |
 | Entering a room | The room opens **in place** (no page load), the camera faces the back wall, lettered `SALLE III · 2021 – 2051` with the room's ambiance. A **plaque** over the view repeats number, name, years and count. A **side panel** gives the tagline and "6 souvenirs, de 2021 à 2051 : 3 faits réels et 3 souvenirs du futur". | — |
 | In the room | Works hang **in chronological order**: left wall from the entrance, back wall, right wall back to the entrance. Each frame has a cartel (year, title). Below the view, the list of works, each with its year. | Drag to look; click a frame; or `←` `→` in the list, Enter |
 | A work | A **detail card** in the side panel: fait réel / souvenir du futur, year, title, the FALC summary, **"Lire la fiche complète"** and **"Fermer"**. | Enter / click; Escape closes |

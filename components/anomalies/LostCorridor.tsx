@@ -6,7 +6,7 @@ export function LostCorridor() {
   return (
     <div className="prose-museum grid gap-4">
       <p className="font-bold uppercase tracking-widest text-muted">Erreur 404</p>
-      <h1 className="text-4xl">La Salle 7 n&apos;existe pas… ou si&nbsp;?</h1>
+      <h1 className="text-4xl">Cette salle n&apos;existe pas… ou si&nbsp;?</h1>
       <p className="text-lg">
         Vous êtes arrivé·e dans un couloir que ma mémoire n&apos;arrive pas à reconstituer. En 2046, il y avait
         peut-être une porte ici. Aujourd&apos;hui, il n&apos;y a que du silence et un peu de poussière de sablier.
