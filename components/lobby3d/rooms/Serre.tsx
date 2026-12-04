@@ -5,7 +5,8 @@ import { useRef } from 'react'
 import type { Group } from 'three'
 import { BACK_LEFT, BACK_RIGHT, CENTRE, D, FRONT_LEFT, FRONT_RIGHT, Fern, H, Palm, Spin, W, type DecorProps } from './parts'
 
-const IRON = '#35543f'
+// Painted iron, like a Victorian glasshouse: a soft sage, not bare metal (bare metal renders near-black here).
+const IRON = '#7d9a76'
 
 /** Butterflies circling under the glass roof. Still under reduced motion. */
 function Butterflies({ motion }: { motion: boolean }) {
@@ -50,16 +51,16 @@ export function Serre({ motion, glow }: DecorProps) {
       {[-4, -2, 0, 2, 4].map((z) => (
         <group key={z} position={[0, H - 1.25, z]} scale={[1, 0.18, 0.18]}>
           <mesh>
-            <torusGeometry args={[W / 2 - 0.05, 0.3, 6, 48, Math.PI]} />
-            <meshStandardMaterial color={IRON} metalness={0.6} roughness={0.4} />
+            <torusGeometry args={[W / 2 - 0.05, 0.3, 12, 96, Math.PI]} />
+            <meshStandardMaterial color={IRON} metalness={0.1} roughness={0.55} />
           </mesh>
         </group>
       ))}
       {/* Ridge beam and glazing bars along the length */}
       {[-4.5, -2.2, 0, 2.2, 4.5].map((x) => (
         <mesh key={x} position={[x, H - 0.08 - Math.abs(x) * 0.12, 0]}>
-          <boxGeometry args={[0.05, 0.05, D]} />
-          <meshStandardMaterial color={IRON} metalness={0.6} roughness={0.4} />
+          <boxGeometry args={[0.06, 0.06, D]} />
+          <meshStandardMaterial color={IRON} metalness={0.1} roughness={0.55} />
         </mesh>
       ))}
       <mesh position={[0, H - 0.4, 0]} rotation={[Math.PI / 2, 0, 0]}>

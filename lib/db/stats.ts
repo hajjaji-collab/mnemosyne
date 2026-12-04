@@ -1,6 +1,6 @@
 // First-party audience counter: (path, day, count) only. No cookie, IP, user agent or identifier.
 import { getExhibit, getRoom, getTour } from '../museum/catalogue'
-import { rest } from './supabase'
+import { pipeline, RETENTION_SECONDS } from './redis'
 
 const STATIC = new Set([
   '/', '/frise', '/visites', '/visite-3d', '/expositions', '/souvenirs', '/copilote', '/copilote/comment-ca-marche',
@@ -26,15 +26,36 @@ export function isSitePath(path: string): boolean {
   return false
 }
 
+// Storage in Redis: one hash per day, `mnemo:views:<YYYY-MM-DD>` (UTC), with one counter per page path.
+// Each day's hash expires after RETENTION_SECONDS.
+const dayKey = (day: string) => `mnemo:views:${day}`
+const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10)
+
 export async function recordHit(path: string): Promise<void> {
-  await rest('rpc/hit', { method: 'POST', body: { p_path: path } })
+  const k = dayKey(isoDay(Date.now()))
+  await pipeline([
+    ['HINCRBY', k, path, 1],
+    ['EXPIRE', k, RETENTION_SECONDS],
+  ])
 }
 
 export type ViewRow = { path: string; day: string; count: number }
 
 export async function getStats(days = 30): Promise<{ rows: ViewRow[]; byPath: { path: string; total: number }[]; total: number }> {
-  const since = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10)
-  const rows = await rest<ViewRow[]>(`page_views?select=path,day,count&day=gte.${since}&order=day.desc,count.desc&limit=2000`)
+  const now = Date.now()
+  const list = Array.from({ length: days + 1 }, (_, i) => isoDay(now - i * 86_400_000))
+  const hashes = await pipeline(list.map((d) => ['HGETALL', dayKey(d)]))
+  const rows: ViewRow[] = []
+  hashes.forEach((flat, i) => {
+    // HGETALL answers [field, value, field, value, ...].
+    const items = Array.isArray(flat) ? (flat as string[]) : []
+    const dayRows: ViewRow[] = []
+    for (let k = 0; k + 1 < items.length; k += 2) {
+      const count = Number(items[k + 1])
+      if (Number.isFinite(count) && count > 0) dayRows.push({ path: items[k], day: list[i], count })
+    }
+    rows.push(...dayRows.sort((a, b) => b.count - a.count))
+  })
   const totals = new Map<string, number>()
   for (const r of rows) totals.set(r.path, (totals.get(r.path) ?? 0) + r.count)
   const byPath = [...totals.entries()].map(([path, total]) => ({ path, total })).sort((a, b) => b.total - a.total)

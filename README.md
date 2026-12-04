@@ -40,14 +40,14 @@ One core, many surfaces: all logic lives in `lib/` and every surface is a thin l
 | Pages (static, work without JS) | `app/**/page.tsx` | `lib/museum/*` (catalogue, timeline, tours, schedule, integrity) |
 | 3D hall, room galleries, 3D visit (optional layer) | `/`, `/salles/[room]`, `/visite-3d` | `components/lobby3d/*` over `lib/museum/visit.ts` |
 | Copilot | `/copilote`, `POST /api/copilot` | `lib/ai/*`, `lib/museum/planVisit.ts`, `lib/museum/search.ts` |
-| Guestbook and counter | `/souvenirs`, `/stats`, `/api/memories`, `/api/hit` | `lib/db/*` (Supabase over REST, server only) |
+| Guestbook and counter | `/souvenirs`, `/stats`, `/api/memories`, `/api/hit` | `lib/db/*` (Upstash Redis over REST, server only) |
 | MCP server | `/api/mcp` | `lib/mcp/*` |
 
 Client features never import each other: they talk through `lib/events.ts`. Each défi has a switch in `lib/flags.ts`.
 
 ## Environment
 
-See `.env.example`. Every variable is optional locally: without `AI_*` the copilot uses its no-AI mode, without `SUPABASE_*` the guestbook and stats show an in-lore error state, without `MCP_WRITE_TOKEN` the MCP server is read-only. Run `docs/supabase.sql` once in a Supabase project created in an EU region.
+See `.env.example`. Every variable is optional locally: without `AI_*` the copilot uses its no-AI mode, without `KV_REST_API_*` the guestbook and stats show an in-lore error state, without `MCP_WRITE_TOKEN` the MCP server is read-only. The database is Upstash Redis: in Vercel, open the project's **Storage** tab, add **Upstash for Redis** in an EU region (Frankfurt) and connect it to the project; Vercel then sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`. No table to create: keys are listed in `lib/db/memories.ts` and `lib/db/stats.ts`. To take a memory down, set `"hidden": true` on its `mnemo:memory:<id>` key in the Upstash data browser.
 
 ## Docs
 

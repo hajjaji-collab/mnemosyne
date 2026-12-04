@@ -26,7 +26,7 @@ The deliverable is a **hosted web app** visited by the jury. Nothing else counts
 4. **All business logic lives in `lib/`.** UI components never read `content/` or the database directly.
 5. **Features never import each other.** They communicate through `lib/events.ts`.
 6. **Every défi feature has a flag** in `lib/flags.ts`, so it can be turned off without reverting.
-7. **Secrets live only in server env vars.** Never put a secret in a `NEXT_PUBLIC_*` variable, and never call the AI provider or Supabase from the browser.
+7. **Secrets live only in server env vars.** Never put a secret in a `NEXT_PUBLIC_*` variable, and never call the AI provider or the database from the browser.
 8. **No third-party requests on page load.** No analytics tags, no social SDKs, no Google Fonts CDN (use `next/font`, which self-hosts), no external images.
 9. **Text never fades.** Only images and decoration do.
 10. **Out of scope:** 3D/WebGL anywhere except the S15 lobby, the room galleries, the `/visite-3d` walk and the hallway between pages (all in `components/lobby3d/`, always optional over the 2D page; see `docs/VISITE-3D.md`), multiplayer, user accounts, a CMS, a vector database, microservices, a second repo. Do not add them.
@@ -44,7 +44,7 @@ The deliverable is a **hosted web app** visited by the jury. Nothing else counts
 | Search | `fuse.js` |
 | AI | A free-tier API (Mistral recommended), called through its OpenAI-compatible chat endpoint with plain `fetch`, no SDK. See S9. |
 | MCP | `mcp-handler` + `@modelcontextprotocol/sdk`, Streamable HTTP |
-| Database | Supabase Postgres (EU region), accessed only from route handlers with the service-role key |
+| Database | Upstash Redis (EU region, added from Vercel's Storage tab), called over its REST API with plain `fetch`, only from route handlers and server actions |
 | Tests | Vitest (unit tests for `lib/`), Playwright + `@axe-core/playwright` (smoke + accessibility) |
 | Hosting | Vercel, with a preview deploy for each PR and production on `main` |
 | 3D (S15 lobby, room galleries, `/visite-3d`, hallway only) | `three`, `@react-three/fiber`, `@react-three/drei`. Primitive and procedural geometry only: no imported models, no custom shaders. Never imported outside `components/lobby3d/`. |
@@ -58,8 +58,8 @@ Package manager: `pnpm`. Node: LTS.
 AI_BASE_URL=https://api.mistral.ai/v1   # any OpenAI-compatible free tier, see S9
 AI_MODEL=                     # a small, fast model from the provider's current list
 AI_API_KEY=                   # optional: without it, the copilot uses its no-AI mode
-SUPABASE_URL=
-SUPABASE_SERVICE_ROLE_KEY=    # server only
+KV_REST_API_URL=              # Upstash Redis; UPSTASH_REDIS_REST_URL also works
+KV_REST_API_TOKEN=            # server only; UPSTASH_REDIS_REST_TOKEN also works
 MCP_WRITE_TOKEN=              # bearer token for the MCP write tool; also the HMAC secret
 SITE_URL=https://<app>.vercel.app
 ```
@@ -74,7 +74,7 @@ Visitor (browser)  ──► Static pages (SSG) ─────────┐
                    ──► /api/memories, /api/hit ────┤──► lib/ (the core) ──► content/ (md + yml, Zod)
 AI assistant (MCP) ──► /api/mcp ───────────────────┘          │
                                                               ├──► AI provider, free tier (lib/ai)
-                                                              └──► Supabase (lib/db)
+                                                              └──► Upstash Redis (lib/db)
 ```
 
 One function, many surfaces. For example, `planVisit()` powers the guided tour suggestions, the copilot's no-AI mode, and the MCP tool `plan_visit`.
@@ -117,7 +117,7 @@ lib/
   museum/integrity.ts
   museum/anomalies.ts
   ai/prompt.ts  ai/schema.ts  ai/copilot.ts  ai/fallback.ts
-  db/supabase.ts  db/memories.ts  db/stats.ts
+  db/redis.ts  db/memories.ts  db/stats.ts
   events.ts  flags.ts  ratelimit.ts  prefs.ts
 content/
   rooms.yml  exhibits/*.md  tours/*.yml  ephemeral.yml  anomalies.yml
@@ -365,35 +365,16 @@ Also write `docs/COPILOTE.md` with **3 jury test queries**:
 **Done when:** all 3 queries behave as described with the key set, query 1 still returns a useful plan with the key removed, and no response ever contains a slug that isn't in the catalogue.
 
 ### S10: Guestbook and first-party counter (flag `guestbook`)
-Supabase SQL (put it in `docs/supabase.sql`):
-```sql
-create table memories (
-  id uuid primary key default gen_random_uuid(),
-  text text not null check (char_length(text) between 3 and 280),
-  author text check (author is null or char_length(author) <= 40),
-  source text not null default 'web' check (source in ('web','mcp')),
-  hidden boolean not null default false,
-  created_at timestamptz not null default now()
-);
-create table page_views (
-  path text not null,
-  day date not null,
-  count integer not null default 0,
-  primary key (path, day)
-);
-create or replace function hit(p_path text) returns void language sql as $$
-  insert into page_views(path, day, count) values (p_path, current_date, 1)
-  on conflict (path, day) do update set count = page_views.count + 1;
-$$;
-alter table memories enable row level security;   -- no policies: only the service role can access
-alter table page_views enable row level security;
-```
+Database: Upstash Redis (the team replaced the original Supabase plan). Keys, all expiring after 12 months:
+- `mnemo:memory:<id>`: one memory as JSON `{ id, text (3–280), author (≤ 40 or null), source: 'web'|'mcp', created_at, hidden }`. Set `hidden: true` in the Upstash console to take one down.
+- `mnemo:memories`: sorted set of memory ids, scored by time.
+- `mnemo:views:<YYYY-MM-DD>`: hash of page path → count for that day (UTC). No cookie, IP or user agent.
 - `GET /api/memories`: the latest 50 that are not hidden. `POST`: Zod validation, a word filter (small FR/EN list), the rate limit, returns the new memory. Render text as text, never HTML.
-- `/souvenirs`: the form ("Déposez un souvenir du futur"), works without JS. List of memories, with an in-lore empty/error state if Supabase is unreachable.
+- `/souvenirs`: the form ("Déposez un souvenir du futur"), works without JS. List of memories, with an in-lore empty/error state if the database is unreachable.
 - `POST /api/hit { path }`: called by a tiny client beacon on navigation. Stores only `(path, day, count)`, with no cookie, IP or user agent. Ignore paths that aren't routes of the site.
 - `/stats`: public read-only table of views per page per day, plus totals.
 
-**Done when:** a post appears on `/souvenirs`, a test visit appears on `/stats` within seconds, and the browser makes no request to Supabase.
+**Done when:** a post appears on `/souvenirs`, a test visit appears on `/stats` within seconds, and the browser makes no request to the database.
 
 ### S11: MCP server (défi "IA qu'à demander")
 - `app/api/[transport]/route.ts` uses `createMcpHandler` from `mcp-handler`, served at `/api/mcp` (Streamable HTTP). Check the package README for the current API.
@@ -423,7 +404,7 @@ alter table page_views enable row level security;
 ### S12: Conforme by design (défi; RGPD, ePrivacy/trackers, LCEN)
 - `<ShareLinks>`: plain `<a>` links to the Mastodon share page (via `https://mastodonshare.com/?text=`), Bluesky (`https://bsky.app/intent/compose?text=`) and LinkedIn (`https://www.linkedin.com/sharing/share-offsite/?url=`). No SDK, no request until clicked. That covers at least 2 networks as required.
 - Audience measurement: the first-party counter from S10. It is exempt from consent because it uses no cookie, no identifier and only aggregated data. **Do not add a consent banner.** Explain why on `/confidentialite`.
-- `/mentions-legales`: publisher (team name, contact email placeholder for the team to fill), publication director, host **Vercel Inc.** and the database host **Supabase** (team: verify both legal addresses on their sites), credits link.
+- `/mentions-legales`: publisher (team name, contact email placeholder for the team to fill), publication director, host **Vercel Inc.** and the database host **Upstash** (team: verify both legal addresses on their sites), credits link.
 - `/confidentialite`: one section per real processing activity:
   - guestbook: purpose, data (text + optional pseudonym), legal basis (consent through the act of posting), retention, deletion on request
   - copilot: the question text is sent to the chosen AI provider, with no identifier. State where the provider processes data (EU for Mistral; US for Groq and Gemini, which is a transfer outside the EU) and whether its free tier may use prompts for training, exactly as its current terms say

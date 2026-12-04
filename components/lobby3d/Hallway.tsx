@@ -1,5 +1,6 @@
 'use client'
 
+import './threeConsole'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
 import { displayFont, monoFont, textTexture } from './canvasText'

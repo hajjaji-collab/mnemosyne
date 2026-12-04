@@ -1,6 +1,8 @@
 'use client'
 
+import './threeConsole'
 import { Canvas } from '@react-three/fiber'
+import { FirstFrame } from './FirstFrame'
 import { useRouter } from 'next/navigation'
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { readRoomIntegrity, DOOR_FADED } from '@/lib/museum/integrity'
@@ -107,6 +109,9 @@ export default function Lobby3D({ doors, reduced, stable, onFail, onEnter, start
 
   // First person: the crosshair's door, and what a click does (open it).
   const [aim, setAim] = useState<number | null>(null)
+  // The canvas fades in after its first frames: no black box while the GPU compiles the scene.
+  // Set on the element directly (no React state), so becoming ready never re-renders the scene.
+  const canvasBox = useRef<HTMLDivElement>(null)
   const aimRef = useRef<number | null>(null)
   useEffect(() => {
     if (!fp) return
@@ -153,7 +158,7 @@ export default function Lobby3D({ doors, reduced, stable, onFail, onEnter, start
       >
         <LobbyBoundary onFail={onFail}>
           {/* Decoration only: the HTML door links below carry all the content. */}
-          <div aria-hidden="true" className="lobby3d-canvas">
+          <div aria-hidden="true" className="lobby3d-canvas" data-ready="false" ref={canvasBox}>
             <Canvas
               dpr={[1, 2]}
               camera={{ position: [0, 1.7, 0], fov: 70, near: 0.1, far: 60 }}
@@ -183,8 +188,12 @@ export default function Lobby3D({ doors, reduced, stable, onFail, onEnter, start
                 onAim={onAim}
                 onWalkThrough={(i) => !rig.flying && go(i)}
               />
+              <FirstFrame onReady={() => canvasBox.current?.setAttribute('data-ready', 'true')} />
             </Canvas>
           </div>
+          <p className="lobby3d-warming" aria-hidden="true">
+            Le hall s’allume…
+          </p>
         </LobbyBoundary>
         {playing ? (
           <>

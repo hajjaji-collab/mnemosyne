@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-// Needs a Supabase project (or a local PostgREST mock) behind the server: run with E2E_DB=1.
+// Needs an Upstash Redis database behind the server (KV_REST_API_URL and KV_REST_API_TOKEN): run with E2E_DB=1.
 test.skip(!process.env.E2E_DB, 'set E2E_DB=1 when the server has a database')
 
 test('a memory posted without JS appears on /souvenirs, and the visit shows on /stats', async ({ browser }) => {
