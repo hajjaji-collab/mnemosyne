@@ -22,7 +22,7 @@ export default function Page() {
         <li>
           <Link href="/visite-3d">Visite 3D</Link> : entrez dans le hall, poussez une porte (les années de la salle sont
           écrites au-dessus), parcourez les œuvres dans l&apos;ordre du temps, puis ressortez par la porte « Sortie », le
-          bouton « Retour au hall » ou Échap. Au clavier : Tab, flèches ← →, Entrée. Sur téléphone ou sans JavaScript,
+          bouton « Retour au hall » ou Échap. Au clavier : Tab, flèches ← →, Entrée. Le bouton « Jouer en première personne » en fait un jeu : la souris tourne la tête, ZQSD (ou WASD, ou les flèches) fait marcher, on traverse une porte en avançant dedans et un clic sur un tableau l&apos;ouvre. Sur téléphone ou sans JavaScript,
           le même parcours s&apos;affiche en liste.
         </li>
         <li>

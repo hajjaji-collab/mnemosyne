@@ -17,6 +17,7 @@ It reuses the S15 lobby (`Lobby3D`) and the room galleries (`Room3D`); nothing i
 | In the room | Works hang **in chronological order**: left wall from the entrance, back wall, right wall back to the entrance. Each frame has a cartel (year, title). Below the view, the list of works, each with its year. | Drag to look; click a frame; or `←` `→` in the list, Enter |
 | A work | A **detail card** in the side panel: fait réel / souvenir du futur, year, title, the FALC summary, **"Lire la fiche complète"** and **"Fermer"**. | Enter / click; Escape closes |
 | Leaving | **"← Retour au hall"** (toolbar), the breadcrumb "Hall", **Escape**, the lit **"SORTIE · RETOUR AU HALL"** doorway behind the visitor, or the browser's **back** button. Back in the hall, the camera faces the door just used and keyboard focus is on it. | — |
+| First person (optional) | **"Jouer en première personne"** turns the visit into a game view: a crosshair in the centre, the mouse turns the head (pointer lock and full screen when the browser allows; otherwise the mouse turns the view while it is over the scene), `Z` `S` / `W` `S` / `↑` `↓` walk (physical keys, so AZERTY and QWERTY both work), `Q` `D` / `A` `D` strafe, `←` `→` turn. The crosshair names what it aims at; a click opens it. **Walking forward into a door goes through it**; backing out through the SORTIE doorway returns to the hall. Escape, or opening a work's card, ends the mode (the card offers "Continuer en première personne"). The rooms clamp the walk inside velvet-rope stanchions; the head tilts ±22° in rooms, ±10° in the hall. | Button, mouse, keys |
 | Anywhere | **"Plein écran"** and **"Quitter la visite"** (back to the Hall page). | — |
 
 Each room has its own address, `/visite-3d?salle=<room id>`, so the back button works and a room can be
@@ -76,9 +77,12 @@ app/visite-3d/page.tsx (server)
 | `components/lobby3d/VisitLauncher.tsx` | Device check, start button, deep link |
 | `components/lobby3d/Visit3D.tsx` | Hall ⇄ room state, URL, toolbar, plaque, panel, detail card, Escape, full screen |
 | `components/lobby3d/Lobby3D.tsx`, `DoorNav.tsx`, `Door.tsx` | `onEnter`, `startDoor`, `focusOnMount`; years on door labels |
+| `components/lobby3d/firstPerson.ts` | First-person state (`FirstPerson`: keys, capture, walking axes, arrow turns) and `aimAt` (crosshair raycast) |
+| `components/lobby3d/DoorDress.tsx` | Each room's door design: greenhouse arch with DNA (vivant), wind turbine and solar panel (climat), airlock with planet (espace), circuit door (numérique), portico with columns (société), cabinet with gear and bell jar (curiosités) |
+| `components/lobby3d/rooms/Stanchions.tsx` | Brass posts and velvet ropes in the room's colour, in front of the hung walls |
 | `components/lobby3d/Room3D.tsx`, `RoomScene.tsx` | `onPick`, `onExit`, `startYaw`; years on the back wall; SORTIE doorway |
 | `app/globals.css` | `.visit3d-*` styles |
-| `tests/e2e/visit3d.spec.ts` | No JS, keyboard walk, deep link, back button, phone |
+| `tests/e2e/visit3d.spec.ts` | No JS, keyboard walk, first-person walk through a door and back, deep link, back button, phone |
 
 ---
 

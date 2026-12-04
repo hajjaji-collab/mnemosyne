@@ -52,6 +52,13 @@ export const RoomInfo = z.object({
   vibe: z.string().min(2),
   /** One sentence describing the décor, read on the room's page. */
   decor: z.string().min(10),
+  /** The room's epigraph: a public-domain French quote, its source, and why it belongs in this room. */
+  quote: z.object({
+    text: z.string().min(10).max(160),
+    author: z.string().min(2),
+    source: z.string().min(2),
+    meaning: z.string().min(10).max(200),
+  }),
   floorPlan: z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() }),
 })
 export type RoomInfo = z.infer<typeof RoomInfo>

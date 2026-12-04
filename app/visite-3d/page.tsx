@@ -82,6 +82,21 @@ export default function Page() {
               <li>Le bouton « Retour au hall » est toujours en haut, et le bouton « Précédent » du navigateur marche aussi.</li>
             </ul>
           </div>
+          <div className="md:col-span-2">
+            <h3 className="text-xl">En première personne, comme dans un jeu</h3>
+            <ul className="visit3d-keys">
+              <li>Une fois dans la visite, appuyez sur « Jouer en première personne ». Un viseur apparaît au centre.</li>
+              <li>
+                La souris tourne la tête. <kbd>Z</kbd> <kbd>S</kbd> (ou <kbd>W</kbd> <kbd>S</kbd>, ou <kbd>↑</kbd>{' '}
+                <kbd>↓</kbd>) pour avancer et reculer, <kbd>Q</kbd> <kbd>D</kbd> pour un pas de côté, <kbd>←</kbd>{' '}
+                <kbd>→</kbd> pour tourner.
+              </li>
+              <li>Avancez dans une porte pour entrer dans sa salle ; visez un tableau et cliquez pour lire sa fiche.</li>
+              <li>
+                Repassez la porte « Sortie » pour revenir au hall. <kbd>Échap</kbd> quitte ce mode.
+              </li>
+            </ul>
+          </div>
         </div>
         <p className="m-0 text-sm text-muted">
           Les mouvements de caméra sont coupés si vous avez demandé moins d&apos;animations (dans les{' '}

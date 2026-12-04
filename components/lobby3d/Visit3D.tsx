@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { FirstPerson, MOVE_KEYS } from './firstPerson'
 import type { GalleryWork, LobbyDoor } from './types'
 
 // Plain data types only (erased at build time): the 3D code never reads files (rule 4).
@@ -58,6 +59,10 @@ export default function Visit3D({ rooms, hiddenDoor, initialRoom, reduced, stabl
   const [announce, setAnnounce] = useState('')
   const [fullscreen, setFullscreen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
+  // First-person mode: the mouse is captured on the whole visit, so it survives going from the hall to a room.
+  const [fp] = useState(() => new FirstPerson())
+  const [playing, setPlaying] = useState(false)
+  const stoppedAt = useRef(0)
   const roomHeading = useRef<HTMLHeadingElement>(null)
   const cardHeading = useRef<HTMLHeadingElement>(null)
 
@@ -118,12 +123,91 @@ export default function Visit3D({ rooms, hiddenDoor, initialRoom, reduced, stabl
     return () => document.removeEventListener('fullscreenchange', onChange)
   }, [])
 
+  /** Leaves first-person mode and gives the mouse back. */
+  const stop = useCallback(() => {
+    if (!fp.active) return
+    fp.stop()
+    stoppedAt.current = performance.now()
+    setPlaying(false)
+    if (document.pointerLockElement) document.exitPointerLock()
+  }, [fp])
+
+  /** Starts first-person mode, then asks for full screen and mouse capture (both optional). */
+  const play = () => {
+    const el = box.current
+    if (!el) return
+    fp.start()
+    setPlaying(true)
+    el.focus({ preventScroll: true })
+    const lock = () => {
+      try {
+        const p = el.requestPointerLock() as unknown as Promise<void> | undefined
+        p?.catch?.(() => {})
+      } catch {
+        // No mouse capture here: the mouse turns the head while it moves over the scene.
+      }
+    }
+    if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().then(lock, lock)
+    else lock()
+  }
+
+  // Input while first-person mode is on: mouse look, a click acts on the crosshair, the keys walk and turn.
+  useEffect(() => {
+    const el = box.current
+    const inScene = (t: EventTarget | null) => t instanceof Element && !!t.closest('.lobby3d-frame')
+    const onLock = () => {
+      const on = document.pointerLockElement === el
+      // Escape gives the captured mouse back: that also ends the mode.
+      if (fp.captured && !on) stop()
+      fp.setCaptured(on)
+    }
+    const onMove = (e: MouseEvent) => {
+      if (fp.active && (fp.captured || inScene(e.target))) fp.rig?.lookBy(e.movementX, e.movementY)
+    }
+    const onDown = (e: MouseEvent) => {
+      if (fp.active && e.button === 0 && (fp.captured || inScene(e.target))) fp.act?.()
+    }
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (!fp.active) return
+      if (e.key === 'Escape' && e.type === 'keydown') {
+        e.preventDefault()
+        e.stopPropagation()
+        stop()
+        return
+      }
+      if (!MOVE_KEYS.has(e.code)) return
+      // Captured before the page's own handlers (door links use the arrows too).
+      e.preventDefault()
+      e.stopPropagation()
+      fp.press(e.code, e.type === 'keydown')
+    }
+    const onBlur = () => fp.release()
+    document.addEventListener('pointerlockchange', onLock)
+    document.addEventListener('mousemove', onMove)
+    document.addEventListener('mousedown', onDown)
+    window.addEventListener('keydown', onKey, true)
+    window.addEventListener('keyup', onKey, true)
+    window.addEventListener('blur', onBlur)
+    return () => {
+      document.removeEventListener('pointerlockchange', onLock)
+      document.removeEventListener('mousemove', onMove)
+      document.removeEventListener('mousedown', onDown)
+      window.removeEventListener('keydown', onKey, true)
+      window.removeEventListener('keyup', onKey, true)
+      window.removeEventListener('blur', onBlur)
+      fp.stop()
+      if (document.pointerLockElement === el) document.exitPointerLock()
+    }
+  }, [fp, stop])
+
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen()
     else void box.current?.requestFullscreen().catch(() => {})
   }
 
   const pick = (i: number) => {
+    // Leave first-person mode, so the card can be read and its buttons clicked.
+    stop()
     setPicked(i)
     // After the card renders, take focus there so its content is read and "Fermer" is one Tab away.
     requestAnimationFrame(() => cardHeading.current?.focus({ preventScroll: true }))
@@ -133,6 +217,8 @@ export default function Visit3D({ rooms, hiddenDoor, initialRoom, reduced, stabl
     if (e.key !== 'Escape' || e.defaultPrevented) return
     // In full screen, the browser's own Escape leaves full screen first: nothing else to do here.
     if (document.fullscreenElement) return
+    // The Escape that just ended first-person mode must not also leave the room.
+    if (fp.active || performance.now() - stoppedAt.current < 400) return
     if (picked !== null) {
       e.preventDefault()
       setPicked(null)
@@ -147,7 +233,12 @@ export default function Visit3D({ rooms, hiddenDoor, initialRoom, reduced, stabl
   const startDoor = lastRoom ? Math.max(0, rooms.findIndex((r) => r.id === lastRoom)) : 0
 
   return (
-    <div ref={box} className={`visit3d grid gap-4 ${fullscreen ? 'visit3d-full' : ''}`} onKeyDown={onKeyDown}>
+    <div
+      ref={box}
+      tabIndex={-1}
+      className={`visit3d grid gap-4 ${fullscreen ? 'visit3d-full' : ''} ${playing ? 'is-playing' : ''}`}
+      onKeyDown={onKeyDown}
+    >
       <div className="visit3d-bar">
         <nav aria-label="Où suis-je dans la visite 3D" className="visit3d-where">
           <ol>
@@ -170,6 +261,15 @@ export default function Visit3D({ rooms, hiddenDoor, initialRoom, reduced, stabl
           </ol>
         </nav>
         <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="btn btn-room-play"
+            onClick={() => (playing ? stop() : play())}
+            aria-pressed={playing}
+            aria-describedby="visite-fp-aide"
+          >
+            <span aria-hidden="true">◉</span> {playing ? 'Quitter la première personne' : 'Jouer en première personne'}
+          </button>
           {room && (
             <button type="button" className="btn" onClick={() => show(null, true)}>
               <span aria-hidden="true">←</span> Retour au hall
@@ -183,6 +283,14 @@ export default function Visit3D({ rooms, hiddenDoor, initialRoom, reduced, stabl
           </Link>
         </div>
       </div>
+
+      <p id="visite-fp-aide" className="visit3d-fp-help">
+        Comme dans un jeu : la souris tourne la tête, <kbd>Z</kbd> <kbd>S</kbd> ou <kbd>↑</kbd> <kbd>↓</kbd> font
+        avancer et reculer, <kbd>Q</kbd> <kbd>D</kbd> font un pas de côté (<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd>{' '}
+        <kbd>D</kbd> sur un clavier anglais), <kbd>←</kbd> <kbd>→</kbd> tournent. Le viseur au centre choisit une porte
+        ou un tableau, un clic l&apos;ouvre. Traversez une porte pour entrer, repassez la sortie pour revenir au hall.{' '}
+        <kbd>Échap</kbd> quitte ce mode.
+      </p>
 
       <p className="sr-only" aria-live="polite">
         {announce}
@@ -201,6 +309,8 @@ export default function Visit3D({ rooms, hiddenDoor, initialRoom, reduced, stabl
               onPick={pick}
               onExit={() => show(null, true)}
               startYaw={0}
+              fp={fp}
+              playing={playing}
               hint="Glissez · cliquez un tableau · sortie derrière vous"
             />
             {/* The room's plaque over the canvas: what this room holds, at a glance. */}
@@ -249,6 +359,16 @@ export default function Visit3D({ rooms, hiddenDoor, initialRoom, reduced, stabl
                   >
                     Fermer
                   </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => {
+                      setPicked(null)
+                      play()
+                    }}
+                  >
+                    Continuer en première personne
+                  </button>
                 </p>
               </article>
             ) : (
@@ -271,7 +391,9 @@ export default function Visit3D({ rooms, hiddenDoor, initialRoom, reduced, stabl
           onFail={onFail}
           onEnter={(i) => show(rooms[i]?.id ?? null, true)}
           startDoor={startDoor}
-          focusOnMount={lastRoom !== null}
+          focusOnMount={lastRoom !== null && !playing}
+          fp={fp}
+          playing={playing}
           hint="Glissez pour tourner · cliquez une porte pour entrer · ← → puis Entrée au clavier"
         />
       )}
