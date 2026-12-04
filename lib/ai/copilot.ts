@@ -74,6 +74,9 @@ export function postProcess(raw: string): CopilotResponse {
 
 class RateLimited extends Error {}
 
+/** Models that think before answering and accept `reasoning_effort` (OpenAI's open-weight gpt-oss family). */
+export const isReasoning = (model: string) => /gpt-oss/i.test(model)
+
 async function callModel(config: AiConfig, input: CopilotInput, fetchImpl: typeof fetch): Promise<CopilotResponse> {
   const { minutes, interests } = inferPreferences(input)
   const matches = searchExhibits(input.question, {}, 8)
@@ -84,7 +87,9 @@ async function callModel(config: AiConfig, input: CopilotInput, fetchImpl: typeo
     body: JSON.stringify({
       model: config.model,
       temperature: 0.3,
-      max_tokens: 500,
+      // Reasoning models (e.g. Groq's openai/gpt-oss-20b) count their thinking in max_tokens: keep it short
+      // and leave room for the JSON answer. Other models get the plain 500-token budget.
+      ...(isReasoning(config.model) ? { max_tokens: 1500, reasoning_effort: 'low' } : { max_tokens: 500 }),
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: systemPrompt() },
