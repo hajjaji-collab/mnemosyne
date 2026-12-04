@@ -1,6 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import Link from 'next/link'
 import type { GalleryRoom, GalleryWork } from './types'
 import { useImmersive, ViewToggle } from './useImmersive'
 
@@ -27,7 +28,10 @@ export function RoomSwitch({ room, works }: { room: GalleryRoom; works: GalleryW
         <h2 id="titre-galerie" className="text-2xl">
           La galerie en immersion
         </h2>
-        {can3d && view !== null && <ViewToggle view={view} choose={choose} />}
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href={`/visite-3d?salle=${room.id}`}>Continuer dans la visite 3D</Link>
+          {can3d && view !== null && <ViewToggle view={view} choose={choose} />}
+        </div>
       </div>
       {show3d && <Room3D room={room} works={works} reduced={reduced} stable={stable} onFail={fail} />}
       {failed && (

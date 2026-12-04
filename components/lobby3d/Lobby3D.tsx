@@ -2,7 +2,7 @@
 
 import { Canvas } from '@react-three/fiber'
 import { useRouter } from 'next/navigation'
-import { Component, useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Component, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { readRoomIntegrity, DOOR_FADED } from '@/lib/museum/integrity'
 import { flags } from '@/lib/flags'
 import { DoorNav } from './DoorNav'
@@ -23,18 +23,40 @@ class LobbyBoundary extends Component<{ onFail: () => void; children: ReactNode 
   }
 }
 
-type Props = { doors: LobbyDoor[]; reduced: boolean; stable: boolean; onFail: () => void }
+type Props = {
+  doors: LobbyDoor[]
+  reduced: boolean
+  stable: boolean
+  onFail: () => void
+  /**
+   * 3D visit only: called instead of navigating when a room door is chosen, so the visit can
+   * open the room in place. The hidden door always navigates (it leads to the in-lore 404).
+   */
+  onEnter?: (i: number) => void
+  /** Door the camera faces at first (the room the visitor just left). Defaults to the first door. */
+  startDoor?: number
+  /** Focus that door's link on mount, so keyboard users land where they left. */
+  focusOnMount?: boolean
+  /** Text of the hint over the canvas. */
+  hint?: string
+}
 
-export default function Lobby3D({ doors, reduced, stable, onFail }: Props) {
+export default function Lobby3D({ doors, reduced, stable, onFail, onEnter, startDoor = 0, focusOnMount, hint }: Props) {
   const router = useRouter()
-  const [rig] = useState(() => new CameraRig())
-  const [active, setActive] = useState(0)
 
   // Room doors take walls in order; the hidden door takes the corner.
   const yaws = useMemo(() => {
     let wall = 0
     return doors.map((d) => doorYaw(d, d.kind === 'room' ? wall++ : 0))
   }, [doors])
+
+  const first = Math.min(Math.max(0, startDoor), doors.length - 1)
+  const [rig] = useState(() => {
+    const r = new CameraRig()
+    r.lookAt(yaws[first] ?? 0, true)
+    return r
+  })
+  const [active, setActive] = useState(first)
 
   // A door is faded when its room's average integrity is below 50 %. The hidden door always is.
   // This component only renders in the browser (ssr: false), so it can read localStorage here.
@@ -55,19 +77,29 @@ export default function Lobby3D({ doors, reduced, stable, onFail }: Props) {
   /** Plays the camera move toward a door, then opens it. Under reduced motion, opens at once. */
   const go = useCallback(
     (i: number) => {
-      const href = doors[i].href
+      const door = doors[i]
+      const open = onEnter && door.kind === 'room' ? () => onEnter(i) : () => router.push(door.href)
       if (reduced) {
-        router.push(href)
+        open()
         return
       }
       focusDoor(i)
       rig.startFly(i, performance.now())
-      setTimeout(() => router.push(href), FLY_MS)
+      setTimeout(open, FLY_MS)
     },
-    [doors, reduced, router, focusDoor, rig],
+    [doors, reduced, router, focusDoor, rig, onEnter],
   )
 
   // Drag to turn (yaw only). Mouse movement adds a slight drift, off under reduced motion.
+  // False from the moment this view starts unmounting (layout cleanup runs before the canvas releases WebGL).
+  const alive = useRef(true)
+  useLayoutEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+    }
+  }, [])
+
   const drag = useRef<{ x: number; moved: boolean } | null>(null)
   const dragged = useRef(false)
 
@@ -106,7 +138,9 @@ export default function Lobby3D({ doors, reduced, stable, onFail }: Props) {
               camera={{ position: [0, 1.7, 0], fov: 70, near: 0.1, far: 60 }}
               onCreated={({ gl, camera }) => {
                 camera.rotation.order = 'YXZ'
-                gl.domElement.addEventListener('webglcontextlost', onFail, { once: true })
+                // Unmounting releases the context on purpose (leaving the hall for a room, and back):
+                // only a loss while this view is still on screen is a real failure.
+                gl.domElement.addEventListener('webglcontextlost', () => alive.current && onFail(), { once: true })
               }}
             >
               <Scene
@@ -127,10 +161,19 @@ export default function Lobby3D({ doors, reduced, stable, onFail }: Props) {
           </div>
         </LobbyBoundary>
         <p className="lobby3d-hint" aria-hidden="true">
-          Glissez pour tourner · flèches ← → pour changer de porte
+          {hint ?? 'Glissez pour tourner · flèches ← → pour changer de porte'}
         </p>
       </div>
-      <DoorNav doors={doors} active={active} onFocusDoor={focusDoor} onOpen={go} reduced={reduced} faded={faded} />
+      <DoorNav
+        doors={doors}
+        active={active}
+        onFocusDoor={focusDoor}
+        onOpen={go}
+        // In the visit, a click always goes through go() (to open the room in place), even with reduced motion.
+        reduced={reduced && !onEnter}
+        faded={faded}
+        focusOnMount={focusOnMount}
+      />
     </div>
   )
 }

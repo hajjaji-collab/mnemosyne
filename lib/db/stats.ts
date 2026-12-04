@@ -3,7 +3,7 @@ import { getExhibit, getRoom, getTour } from '../museum/catalogue'
 import { rest } from './supabase'
 
 const STATIC = new Set([
-  '/', '/frise', '/visites', '/expositions', '/souvenirs', '/copilote', '/copilote/comment-ca-marche',
+  '/', '/frise', '/visites', '/visite-3d', '/expositions', '/souvenirs', '/copilote', '/copilote/comment-ca-marche',
   '/stats', '/jury', '/credits', '/accessibilite', '/mentions-legales', '/confidentialite',
 ])
 
