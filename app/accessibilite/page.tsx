@@ -68,7 +68,7 @@ export default function Page() {
       <ul className="list-disc pl-6">
         <li>La lecture à voix haute dépend des voix installées sur votre appareil ; elle peut être absente.</li>
         <li>
-          La vue 3D elle-même demande un ordinateur (écran d&apos;au moins 1 024 pixels, souris ou pavé tactile, WebGL).
+          La vue 3D elle-même demande un ordinateur (écran d&apos;au moins 768 pixels de large, WebGL).
           Ailleurs, le même parcours est proposé en liste.
         </li>
         <li>Les tests avec lecteur d&apos;écran ont été courts et faits sur un seul couple navigateur et lecteur.</li>
