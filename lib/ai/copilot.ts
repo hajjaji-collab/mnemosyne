@@ -101,10 +101,22 @@ async function callModel(config: AiConfig, input: CopilotInput, fetchImpl: typeo
 }
 
 /** The no-AI answer, saying how many calls were attempted before it (1 after a failed call). */
-function withoutAi(input: CopilotInput, aiCalls: 0 | 1): CopilotResponse {
+function withoutAi(input: CopilotInput, aiCalls: 0 | 1, fallbackReason?: string): CopilotResponse {
   const answer = fallbackAnswer(input)
   if (answer.exhibits.some((e) => e.kind === 'futur')) answer.limits.push(FUTURE_LIMIT)
-  return { ...answer, aiCalls }
+  return fallbackReason ? { ...answer, aiCalls, fallbackReason } : { ...answer, aiCalls }
+}
+
+/** A short, non-secret code for a failed AI call: the HTTP status, a timeout, or a bad answer. */
+function reasonOf(error: unknown): string {
+  if (error instanceof RateLimited) return 'http-429'
+  if (!(error instanceof Error)) return 'unknown'
+  if (error.name === 'TimeoutError' || error.name === 'AbortError') return 'timeout'
+  const status = /answered (\d{3})/.exec(error.message)
+  if (status) return `http-${status[1]}`
+  if (/no content/.test(error.message)) return 'no-content'
+  if (error instanceof SyntaxError || /json/i.test(error.message)) return 'invalid-json'
+  return 'network'
 }
 
 /**
@@ -134,7 +146,7 @@ export async function askCopilot(
     } else {
       console.warn('[copilot] falling back to no-AI mode:', error instanceof Error ? error.message : 'unknown error')
     }
-    return withoutAi(input, 1)
+    return withoutAi(input, 1, reasonOf(error))
   }
 }
 
