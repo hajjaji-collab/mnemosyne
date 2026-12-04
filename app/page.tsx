@@ -188,16 +188,21 @@ export default function Hall() {
           <h2 id="titre-copilote" className="!mt-1 text-3xl">
             Mnémo prépare votre visite
           </h2>
-          <p className="!mb-0">
+          <p>
             Dites-moi combien de temps vous avez et ce qui vous intéresse : je vous propose un parcours
             dans la collection et je réponds à vos questions sur les souvenirs exposés. Rien d&apos;autre,
             et sans garder de trace de vous.
           </p>
+          <p className="!mb-0 text-muted">
+            Chaque réponse dit si elle vient de l&apos;IA, à quel point elle est fiable et quelles sont ses
+            limites. Si l&apos;IA ne répond pas, le parcours est calculé sans elle.
+          </p>
         </div>
-        <p className="m-0">
+        <p className="m-0 grid gap-3 justify-items-start">
           <Link href="/copilote" className="btn">
             Préparer ma visite avec Mnémo
           </Link>
+          <Link href="/copilote/comment-ca-marche">Comment marche notre copilote ?</Link>
         </p>
       </section>
     </div>
