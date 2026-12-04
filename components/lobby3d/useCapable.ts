@@ -4,7 +4,9 @@ import { useSyncExternalStore } from 'react'
 
 // No three.js import here: this file ships with the hall, the 3D scene does not.
 
-const QUERY = '(min-width: 1024px) and (pointer: fine)'
+// Any computer or tablet: Windows zoom often makes a laptop narrower than 1024 CSS px, and touchscreen
+// laptops report a coarse pointer, so neither is required. Phones keep the 2D version.
+const QUERY = '(min-width: 768px)'
 
 function hasWebGL(): boolean {
   try {
@@ -30,7 +32,7 @@ function subscribe(changed: () => void): () => void {
   return () => media.removeEventListener('change', changed)
 }
 
-/** True on a device that can show the 3D lobby: WebGL, ≥ 1024px wide, fine pointer, no data saver. Null on the server. */
+/** True on a device that can show the 3D lobby: WebGL, ≥ 768px wide, no data saver. Null on the server. */
 export function useCapable(): boolean | null {
   return useSyncExternalStore(subscribe, capable, () => null)
 }
