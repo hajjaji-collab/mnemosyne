@@ -11,8 +11,8 @@
 An OpenAI-compatible free tier, called with plain `fetch` (`POST {AI_BASE_URL}/chat/completions`). Set three server env vars on Vercel:
 
 ```
-AI_BASE_URL=https://api.mistral.ai/v1
-AI_MODEL=<a small model from the provider's current list>
+AI_BASE_URL=https://api.groq.com/openai/v1   # in service; Mistral: https://api.mistral.ai/v1
+AI_MODEL=llama-3.1-8b-instant
 AI_API_KEY=<key>
 ```
 
