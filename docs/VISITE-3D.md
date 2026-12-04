@@ -25,8 +25,8 @@ shared. Every room page links to it: **"Continuer dans la visite 3D"**.
 
 ## When the 3D shows
 
-The 3D shows only on a capable device (`useCapable`): WebGL, a viewport at least 1024 px wide, a fine pointer
-(mouse or trackpad) and no data saver. Otherwise the launcher explains why in one sentence and points to
+The 3D shows only on a capable device (`useCapable`): WebGL, a viewport at least 768 px wide
+(any computer or tablet, touch or mouse) and no data saver. Otherwise the launcher explains why in one sentence and points to
 **"Le parcours en liste"** below, which holds the same rooms, works and years. Without JavaScript, a
 `<noscript>` note says the same.
 
