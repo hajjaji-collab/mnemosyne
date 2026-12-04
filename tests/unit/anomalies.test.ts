@@ -4,10 +4,10 @@ import { counterLabel, markFound, parseFound, variantFor } from '@/lib/museum/an
 import { layoutTimeline } from '@/lib/museum/timeline'
 
 describe('anomaly registry', () => {
-  it('has the 7 anomalies, each with where/what/intent/hint', () => {
+  it('has the 6 anomalies, each with where/what/intent/hint', () => {
     const anomalies = getAnomalies()
-    expect(anomalies).toHaveLength(7)
-    expect(new Set(anomalies.map((a) => a.id)).size).toBe(7)
+    expect(anomalies).toHaveLength(6)
+    expect(new Set(anomalies.map((a) => a.id)).size).toBe(6)
   })
 
   it('places an exhibit after 2046', () => {
@@ -31,9 +31,9 @@ describe('anomaly registry', () => {
 
 describe('anomaly hunt helpers', () => {
   it('counts each anomaly once', () => {
-    const a = markFound([], 'salle-7')
-    expect(a).toEqual({ found: ['salle-7'], isNew: true })
-    expect(markFound(a.found, 'salle-7').isNew).toBe(false)
+    const a = markFound([], 'double-2033')
+    expect(a).toEqual({ found: ['double-2033'], isNew: true })
+    expect(markFound(a.found, 'double-2033').isNew).toBe(false)
   })
 
   it('cleans stored data', () => {

@@ -1037,3 +1037,54 @@ body:has([data-room="espace"]) .room-hero::before { background-size: 220px 220px
 .copilot-calls { width: 100%; border-collapse: collapse; margin: 1rem 0; }
 .copilot-calls th, .copilot-calls td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .copilot-calls td:last-child, .copilot-calls th:last-child { white-space: nowrap; font-family: var(--font-mono); }
+
+/* "Vous êtes ici": a tilted plan of the museum under the header, on every page (components/location). */
+.where-bar { border-top: 1px solid var(--line); }
+.where { display: flex; align-items: center; gap: 0.9rem; min-height: 3.25rem; }
+.where-map { flex: none; width: 5rem; height: 3.2rem; perspective: 260px; display: grid; place-items: center; }
+.where-plane {
+  width: 4.6rem;
+  height: 4.6rem;
+  overflow: visible;
+  transform: rotateX(58deg) rotateZ(-8deg);
+  filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.55));
+}
+.where-wing { fill: #3a3631; }
+.where-wing.is-here { fill: var(--brass); }
+.where-gap { fill: #141312; }
+.where-room { opacity: 0.6; stroke: #141312; stroke-width: 1.2; }
+.where-room.is-here { opacity: 1; stroke: #efebe4; stroke-width: 1.6; }
+.where-hall { fill: #5d4a2c; stroke: #141312; stroke-width: 1.2; }
+.where-hall.is-here { fill: var(--brass); stroke: #efebe4; }
+.where-pin-dot { fill: #efebe4; stroke: #141312; stroke-width: 1.2; }
+.where-pin-halo { fill: rgb(239 235 228 / 0.25); }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduced-motion="true"]) .where-pin-halo { animation: where-pulse 2.4s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+}
+@keyframes where-pulse { from { transform: scale(0.6); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+.where-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.75rem; margin: 0; }
+.where-eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.where-label { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 700; color: var(--ink); }
+.where-swatch { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; }
+.where-detail { font-size: 0.9rem; color: var(--muted); }
+:root[data-contrast="true"] .where-room { opacity: 1; }
+:root[data-contrast="true"] .where-room:not(.is-here) { fill: #333; }
+
+/* The 3D hallway between pages (components/lobby3d/HallwayHost.tsx). Kept mounted but invisible between walks,
+   so its canvas keeps its size and the first walk starts at once. */
+.hallway { position: fixed; inset: 0; z-index: 1000; visibility: hidden; pointer-events: none; background: #141312; }
+.hallway.is-on { visibility: visible; pointer-events: auto; cursor: pointer; }
+.hallway canvas { display: block; }
+.hallway-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: rgb(20 19 18 / 0.85);
+  color: #efebe4;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}

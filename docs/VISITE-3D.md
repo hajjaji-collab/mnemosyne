@@ -12,7 +12,7 @@ It reuses the S15 lobby (`Lobby3D`) and the room galleries (`Room3D`); nothing i
 | Where | What they see | How they act |
 |---|---|---|
 | Page top | Intro, then **"Entrer dans le musée en 3D"**. three.js loads only after this click. | Click or Enter |
-| Hall | Six doors. Above each: `SALLE I`, the room's name and **its years** (`2006 – 2038`). A hidden Salle 7 door (anomaly 3). | Drag to turn; click a door; or Tab to the door list, `←` `→`, Enter |
+| Hall | Six doors. Above each: `SALLE I`, the room's name and **its years** (`2006 – 2038`). | Drag to turn; click a door; or Tab to the door list, `←` `→`, Enter |
 | Entering a room | The room opens **in place** (no page load), the camera faces the back wall, lettered `SALLE III · 2021 – 2051` with the room's ambiance. A **plaque** over the view repeats number, name, years and count. A **side panel** gives the tagline and "6 souvenirs, de 2021 à 2051 : 3 faits réels et 3 souvenirs du futur". | — |
 | In the room | Works hang **in chronological order**: left wall from the entrance, back wall, right wall back to the entrance. Each frame has a cartel (year, title). Below the view, the list of works, each with its year. | Drag to look; click a frame; or `←` `→` in the list, Enter |
 | A work | A **detail card** in the side panel: fait réel / souvenir du futur, year, title, the FALC summary, **"Lire la fiche complète"** and **"Fermer"**. | Enter / click; Escape closes |
@@ -79,3 +79,47 @@ app/visite-3d/page.tsx (server)
 | `components/lobby3d/Room3D.tsx`, `RoomScene.tsx` | `onPick`, `onExit`, `startYaw`; years on the back wall; SORTIE doorway |
 | `app/globals.css` | `.visit3d-*` styles |
 | `tests/e2e/visit3d.spec.ts` | No JS, keyboard walk, deep link, back button, phone |
+
+---
+
+# The hallway between pages and "Vous êtes ici"
+
+Two additions that make the whole site feel like one building.
+
+## "Vous êtes ici" (every page)
+
+A strip under the header shows a small, tilted plan of the museum and says in words where the visitor is:
+"Vous êtes ici : Salle III · Espace — Une œuvre de la salle", "La frise — De 2006 à 2046", and so on.
+
+- The plan mirrors the 3D hall: a hexagonal hall in the middle, the six rooms around it in door order
+  (room I at the top, then clockwise), and a ring of wings for every other page. The current place is lit
+  and marked with a pin (its halo pulses only when motion is allowed).
+- It is SVG and text, server-rendered: it works without JavaScript, on phones and with screen readers.
+  The plan is `aria-hidden`; the sentence next to it carries the meaning (never colour alone).
+- `lib/museum/location.ts` → `locate(pathname, ctx)` decides the place (unit-tested in
+  `tests/unit/location.test.ts`). The layout builds `ctx` on the server with `getLocationContext()`
+  (`lib/museum/locationContext.ts`). The component is `components/location/YouAreHere.tsx`.
+
+## The 3D hallway (between pages, computers only)
+
+On a click on an internal link, a short walk plays (about 1.3 s): the visitor walks down a corridor of brass
+arches, turning a full 360°, toward a door lettered with the destination ("VERS · SALLE III · ESPACE") and
+glowing in its colour. The page loads underneath at the same time; the hallway never delays it.
+
+- **Skip:** Escape or a click. It never stays more than 4 s.
+- **Off when:** the "Couloir 3D entre les pages" setting is off (Réglages), animations are reduced (setting
+  or system), the device is not capable (same rule as the 3D lobby), during the anomaly hunt, or after any
+  WebGL failure. Links inside the 3D views and dialogs, new-tab clicks, downloads, API routes and links to
+  the same page (filters, anchors) never trigger it.
+- **Accessibility:** the overlay is `aria-hidden` and takes no focus; Next's route announcer reads the new
+  page. It respects WCAG 2.3.3 (motion from interactions can be turned off) and never flashes.
+- **Performance:** `HallwayHost` (in the layout) has no three.js; it loads `Hallway.tsx` after the page is
+  idle, only when the walk is allowed. One canvas is kept mounted and renders only during a walk.
+- **Flag:** `flags.hallway` (needs `flags.immersive`). Pref: `prefs.hallway` (default on).
+
+| File | Role |
+|---|---|
+| `components/lobby3d/HallwayHost.tsx` | Click capture, rules, timing, lazy load, overlay |
+| `components/lobby3d/Hallway.tsx` | The corridor, the destination door, the walk and turn |
+| `lib/prefs.ts`, `components/A11yPanel.tsx` | The "Couloir 3D entre les pages" setting |
+| `tests/e2e/hallway.spec.ts` | Walk plays and ends on the right page; skipped with reduced motion or setting off; plan labels |

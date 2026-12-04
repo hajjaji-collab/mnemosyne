@@ -32,6 +32,10 @@ export default function Page() {
           La visite 3D est un ajout : tout ce qu&apos;elle montre existe aussi en HTML (listes de portes et d&apos;œuvres,
           titres, fiches), se parcourt au clavier (Tab, flèches, Entrée, Échap) et reste disponible en liste.
         </li>
+        <li>
+          Le couloir 3D entre les pages dure environ une seconde, se passe avec Échap ou un clic, ne se lance jamais si
+          les animations sont réduites, et se coupe dans les Réglages (« Couloir 3D entre les pages »).
+        </li>
       </ul>
 
       <h2 id="reglages">Réglages d&apos;affichage</h2>

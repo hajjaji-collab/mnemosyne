@@ -141,9 +141,8 @@ export function Scene({ doors, yaws, faded, active, rig, motion, stable, onHover
         )
       })}
 
-      {/* A column at each corner of the hexagon, except the one where Salle 7 hides */}
+      {/* A column at each corner of the hexagon */}
       {Array.from({ length: 6 }, (_, k) => {
-        if (k === 1) return null
         const yaw = (Math.PI / 3) * (k + 0.5)
         return <Column key={k} position={along(yaw, RADIUS - 0.55, 0)} colour="#ece6da" height={WALL_H} />
       })}

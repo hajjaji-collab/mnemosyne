@@ -51,7 +51,7 @@ See `.env.example`. Every variable is optional locally: without `AI_*` the copil
 
 ## Docs
 
-- [`docs/VISITE-3D.md`](docs/VISITE-3D.md): the 3D visit, its controls, accessibility and architecture
+- [`docs/VISITE-3D.md`](docs/VISITE-3D.md): the 3D visit, the hallway between pages and « Vous êtes ici »
 - [`docs/COPILOTE.md`](docs/COPILOTE.md): the copilot and the 3 jury test queries
 - [`docs/MCP.md`](docs/MCP.md): MCP tools and client setup
 - [`docs/conformite/`](docs/conformite/): record of processing and the « Conforme by design » file
