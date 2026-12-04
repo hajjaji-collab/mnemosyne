@@ -275,8 +275,8 @@ export default function Visit3D({ rooms, hiddenDoor, initialRoom, reduced, stabl
               <span aria-hidden="true">←</span> Retour au hall
             </button>
           )}
-          <button type="button" className="btn btn-ghost" aria-pressed={fullscreen} onClick={toggleFullscreen}>
-            {fullscreen ? 'Quitter le plein écran' : 'Plein écran'}
+          <button type="button" className="btn" aria-pressed={fullscreen} onClick={toggleFullscreen}>
+            <span aria-hidden="true">⛶</span> {fullscreen ? 'Quitter le plein écran' : 'Plein écran'}
           </button>
           <Link href="/" className="btn btn-ghost">
             Quitter la visite
