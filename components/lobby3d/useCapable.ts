@@ -37,6 +37,14 @@ export function useCapable(): boolean | null {
   return useSyncExternalStore(subscribe, capable, () => null)
 }
 
+const noSubscribe = () => () => {}
+const webglOnly = () => (webgl ??= hasWebGL())
+
+/** True when the browser can draw 3D at all (WebGL), whatever the screen size. Null on the server. */
+export function useWebGL(): boolean | null {
+  return useSyncExternalStore(noSubscribe, webglOnly, () => null)
+}
+
 const MOTION = '(prefers-reduced-motion: reduce)'
 
 /** System "reduce motion" setting, live. False on the server. */
