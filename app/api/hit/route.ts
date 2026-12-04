@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { isSitePath, recordHit } from '@/lib/db/stats'
-import { DbUnavailable } from '@/lib/db/supabase'
+import { DbUnavailable } from '@/lib/db/redis'
 
 const Hit = z.object({ path: z.string().max(120) }).strict()
 

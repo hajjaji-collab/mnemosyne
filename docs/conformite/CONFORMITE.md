@@ -11,14 +11,14 @@ Nuit de l'Info 2026, défi « Conforme by design » (RGPD, ePrivacy/traceurs, LC
 
 Le musée ne demande aucun compte, aucune adresse e-mail, aucun nom. Il ne traite que ce que le visiteur choisit d'écrire (un souvenir, une question) et des totaux anonymes de pages vues.
 
-Au chargement d'une page, **aucune requête ne part vers un tiers** : polices auto-hébergées (`next/font`), images locales, pas de script d'analyse ni de réseau social. Un test automatique le vérifie sur `/`, une fiche, `/souvenirs` et `/copilote` : zéro requête tierce et zéro cookie (`tests/e2e/privacy.spec.ts`). Le navigateur ne parle jamais à Supabase ni au fournisseur d'IA : seules les routes serveur le font, avec des clés gardées dans des variables d'environnement serveur (`lib/db/supabase.ts`, `lib/ai/copilot.ts`).
+Au chargement d'une page, **aucune requête ne part vers un tiers** : polices auto-hébergées (`next/font`), images locales, pas de script d'analyse ni de réseau social. Un test automatique le vérifie sur `/`, une fiche, `/souvenirs` et `/copilote` : zéro requête tierce et zéro cookie (`tests/e2e/privacy.spec.ts`). Le navigateur ne parle jamais à la base de données ni au fournisseur d'IA : seules les routes serveur le font, avec des clés gardées dans des variables d'environnement serveur (`lib/db/redis.ts`, `lib/ai/copilot.ts`).
 
 ## 2. Mesure d'audience sans consentement : pourquoi c'est légal
 
 Le compteur (`components/HitBeacon.tsx` → `app/api/hit/route.ts` → `lib/db/stats.ts`) envoie à **notre propre serveur** le seul chemin de la page. Le serveur ignore les chemins qui ne sont pas des pages du site et ajoute 1 à la ligne `(page, jour)`.
 
 - Rien n'est **lu ni écrit sur le terminal** pour ce compteur : pas de cookie, pas de stockage local, pas d'identifiant, pas d'empreinte. L'article 82 de la loi Informatique et Libertés (transposition de la directive ePrivacy), qui impose le consentement pour les traceurs, ne s'applique donc pas.
-- La table ne contient **ni IP ni agent utilisateur** : seulement `path`, `day`, `count` (`docs/supabase.sql`). Ce sont des agrégats anonymes, publiés sur `/stats`.
+- La base ne contient **ni IP ni agent utilisateur** : seulement un compteur par page et par jour (`lib/db/stats.ts`), effacé au bout de 12 mois. Ce sont des agrégats anonymes, publiés sur `/stats`.
 - Il n'y a donc **pas de bandeau de consentement**, et c'est voulu : un bandeau sans objet serait du bruit.
 
 Le stockage local utilisé par le site (réglages d'accessibilité, netteté des images, progression des visites, jeu des anomalies) sert uniquement des fonctions expressément demandées par le visiteur. Il n'est jamais envoyé au serveur. Il relève de l'exemption « strictement nécessaire » de l'article 82.
@@ -47,7 +47,7 @@ Le registre complet est dans `docs/conformite/REGISTRE.md`. Résumé :
 | Acteur | Rôle | Lieu |
 |---|---|---|
 | Vercel Inc. | Hébergement du site, journaux techniques | États-Unis (Data Privacy Framework) |
-| Supabase Inc. | Base de données (livre d'or, compteur) | Projet créé en région UE |
+| Upstash, Inc. | Base de données Redis (livre d'or, compteur) | Base créée en région UE |
 | Fournisseur d'IA | Réponses du copilote | UE si Mistral AI |
 
 ## 5. LCEN et droits des personnes
@@ -59,4 +59,4 @@ Le registre complet est dans `docs/conformite/REGISTRE.md`. Résumé :
 ## 6. Vérifications faites
 
 - Panneau réseau sur `/` avant tout clic : uniquement des requêtes vers le domaine du site (test e2e automatique).
-- Chaque phrase de ce document et de `/confidentialite` a été relue face au code cité. Points à confirmer par l'équipe avant le rendu : identité de l'éditeur, e-mail de contact, région UE du projet Supabase, conditions de l'offre gratuite du fournisseur d'IA retenu.
+- Chaque phrase de ce document et de `/confidentialite` a été relue face au code cité. Points à confirmer par l'équipe avant le rendu : identité de l'éditeur, e-mail de contact, région UE de la base Upstash et adresse postale d'Upstash, conditions de l'offre gratuite du fournisseur d'IA retenu.

@@ -301,7 +301,7 @@ export default function Visit3D({ rooms, hiddenDoor, initialRoom, reduced, stabl
           <div className="relative min-w-0">
             <Room3D
               key={room.id}
-              room={{ id: room.id, name: room.name, numeral: room.numeral, vibe: room.vibe, colour: room.colour, span: room.spanLabel }}
+              room={{ id: room.id, name: room.name, numeral: room.numeral, vibe: room.vibe, colour: room.colour, span: room.spanLabel, quote: room.quote }}
               works={room.works}
               reduced={reduced}
               stable={stable}
@@ -334,6 +334,16 @@ export default function Visit3D({ rooms, hiddenDoor, initialRoom, reduced, stabl
             <p className="meta text-muted">
               {room.works.length} souvenirs, {room.spanPhrase} : {room.summary}.
             </p>
+            <figure className="visit3d-quote" style={{ borderColor: room.colour }}>
+              <blockquote lang="fr">
+                <p>« {room.quote.text} »</p>
+              </blockquote>
+              <figcaption>
+                {room.quote.author}, <cite>{room.quote.source}</cite>
+              </figcaption>
+              <p className="visit3d-quote-meaning">{room.quote.meaning}</p>
+              <p className="visit3d-quote-where">Gravée en haut des murs de la salle : la citation à droite, son sens à gauche.</p>
+            </figure>
 
             {work ? (
               <article className="visit3d-card" aria-labelledby="visite-oeuvre-titre">

@@ -60,7 +60,7 @@ export function RoomView({ room, exhibits, kind, otherRooms }: Props) {
       {flags.immersive && (
         // Plain props built on the server (rule 4): the 3D code never reads files.
         <RoomSwitch
-          room={{ id: room.id, name: room.name, numeral: room.numeral, vibe: room.vibe, colour: room.colour, span: spanLabel(yearSpan(exhibits)) }}
+          room={{ id: room.id, name: room.name, numeral: room.numeral, vibe: room.vibe, colour: room.colour, span: spanLabel(yearSpan(exhibits)), quote: room.quote }}
           works={exhibits.map((e) => ({
             slug: e.slug,
             title: e.title,
