@@ -7,8 +7,9 @@ kind: fait
 who: Des milliers d'ingénieurs, d'usines et d'installateurs de panneaux solaires
 falc: L'Agence internationale de l'énergie annonce que l'électricité solaire est devenue l'une des moins chères jamais produites.
 image: /exhibits/solaire-moins-cher.webp
-alt: "Une balance : un panneau solaire léger en haut, un bloc de charbon sombre et lourd en bas."
-credit: Illustration originale de l'équipe
+alt: "Vue aérienne d'une centrale solaire : deux longues rangées de panneaux au milieu du désert namibien."
+credit: "Image : Hp.Baumeler, CC BY-SA 4.0, via Wikimedia Commons"
+creditUrl: https://commons.wikimedia.org/wiki/File:Solar_Power_Plant_Keetmanshoop.jpg
 sources:
   - https://www.iea.org/reports/world-energy-outlook-2020
 ---

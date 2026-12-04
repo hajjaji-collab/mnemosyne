@@ -7,8 +7,9 @@ kind: futur
 who: Des équipes de centres pour grands brûlés et d'ingénieurs biomédicaux
 falc: À l'hôpital, une machine imprime de la peau neuve à partir des cellules du patient. Les grands brûlés guérissent plus vite et souffrent moins.
 image: /exhibits/peau-imprimee.webp
-alt: Un bras d'imprimante dépose une fine couche de peau rose sur une main stylisée.
-credit: Illustration originale de l'équipe
+alt: "Une chercheuse en blouse et charlotte pilote une bio-imprimante 3D sous une hotte de laboratoire."
+credit: "Image : National Center for Advancing Translational Sciences (NIH), domaine public, via Wikimedia Commons"
+creditUrl: https://commons.wikimedia.org/wiki/File:3-D_Bioprinting.jpg
 ---
 Je me souviens d'une salle d'hôpital silencieuse, en 2031. Au-dessus d'un lit, un bras articulé passe et repasse, comme une imprimante très lente. Il dépose couche après couche une peau neuve, fabriquée à partir de quelques cellules prélevées sur le patient lui-même.
 

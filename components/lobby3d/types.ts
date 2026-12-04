@@ -65,3 +65,52 @@ export class CameraRig {
     return { yaw: this.yaw + (motion ? this.drift : 0), flyIndex: this.fly?.index ?? null, flyT }
   }
 }
+
+// ---- Room galleries ----
+
+/** One exhibit as a 3D gallery needs it: plain data from the server. */
+export type GalleryWork = {
+  slug: string
+  title: string
+  year: number
+  href: string
+  /** Image path, or null while the image is being restored. */
+  image: string | null
+}
+
+export type GalleryRoom = { id: string; name: string; numeral: string; vibe: string; colour: string }
+
+export const GALLERY = { W: 14, D: 10, H: 4.6 } as const
+export const GALLERY_EYE: [number, number, number] = [0, 1.65, 2.2]
+
+/** Spreads n slots evenly between two positions (one slot sits in the middle). */
+function spread(n: number, from: number, to: number, k: number): number {
+  return n <= 1 ? (from + to) / 2 : from + ((to - from) * k) / (n - 1)
+}
+
+/**
+ * Where a frame hangs on the U path (left wall, back wall, right wall) and which way it faces.
+ * Each frame is 2.4 m wide with its label 0.9 m beyond one edge, so side-wall slots sit 3.5 m apart
+ * and leave the corners free for the room's décor.
+ */
+export function framePlacement(i: number, n: number): { position: [number, number, number]; rotationY: number } {
+  const { W, D } = GALLERY
+  const back = Math.max(1, Math.ceil(n / 3))
+  const left = Math.ceil((n - back) / 2)
+  const right = n - back - left
+  const y = 1.75
+  if (i < left) {
+    // Left wall, from the entrance toward the back; labels extend toward the back.
+    return { position: [-W / 2 + 0.08, y, spread(left, 1.5, -2.0, i)], rotationY: Math.PI / 2 }
+  }
+  if (i < left + back) {
+    return { position: [spread(back, -2.6, 2.4, i - left), y, -D / 2 + 0.08], rotationY: 0 }
+  }
+  // Right wall, from the back toward the entrance; labels extend toward the entrance.
+  return { position: [W / 2 - 0.08, y, spread(right, -2.4, 1.1, i - left - back)], rotationY: -Math.PI / 2 }
+}
+
+/** The yaw a camera at the eye needs to face a point. */
+export function yawTo(point: [number, number, number]): number {
+  return Math.atan2(-(point[0] - GALLERY_EYE[0]), -(point[2] - GALLERY_EYE[2]))
+}

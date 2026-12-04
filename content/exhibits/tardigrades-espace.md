@@ -7,8 +7,9 @@ kind: fait
 who: Ingemar Jönsson et l'équipe de l'expérience TARDIS, avec l'Agence spatiale européenne
 falc: Des animaux minuscules, les tardigrades, sont envoyés dans l'espace sans protection. Beaucoup survivent au vide spatial et reviennent vivants sur Terre.
 image: /exhibits/tardigrades-espace.webp
-alt: Un tardigrade dodu à huit pattes flotte tranquillement dans l'espace à côté d'une capsule.
-credit: Illustration originale de l'équipe
+alt: "Un tardigrade vu au microscope électronique : un petit animal dodu aux pattes griffues."
+credit: "Image : Schokraie E. et al., PLoS ONE (2012), CC BY 2.5, via Wikimedia Commons"
+creditUrl: https://commons.wikimedia.org/wiki/File:SEM_image_of_Milnesium_tardigradum_in_active_state_-_journal.pone.0045682.g001-2.png
 sources:
   - https://doi.org/10.1016/j.cub.2008.06.048
 ---

@@ -56,7 +56,7 @@ export default function Page() {
         Le musée est un serveur MCP à l&apos;adresse <code>{mcpUrl}</code>, avec six outils : chercher, lire un
         souvenir, préparer une visite, exposition en cours, lire et écrire dans le livre d&apos;or. Avec Claude Code :
       </p>
-      <pre className="overflow-x-auto rounded-lg bg-panel p-3 text-sm">
+      <pre tabIndex={0} aria-label="Commande de connexion MCP" className="overflow-x-auto rounded-lg bg-panel p-3 text-sm">
         <code>{`claude mcp add --transport http musee ${mcpUrl}`}</code>
       </pre>
       <p>
