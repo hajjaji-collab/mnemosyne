@@ -7,8 +7,9 @@ kind: futur
 who: Des chercheurs en IA frugale et des communautés de logiciel libre
 falc: Une petite intelligence artificielle fonctionne sur un téléphone simple, sans internet. Elle aide à lire, traduire et apprendre partout dans le monde.
 image: /exhibits/ia-de-poche.webp
-alt: Un vieux téléphone simple qui brille de l'intérieur, sans réseau, avec un petit cerveau sur l'écran.
-credit: Illustration originale de l'équipe
+alt: "Une main tient un smartphone dont l'écran affiche des icônes d'applications colorées."
+credit: "Image : Océanos y dados, CC0, via Wikimedia Commons"
+creditUrl: https://commons.wikimedia.org/wiki/File:Smartphone_Use.jpg
 ---
 Je me souviens des premières IA des années 2020 : impressionnantes, mais gourmandes. Il leur fallait d'immenses centres de données, beaucoup d'électricité et une bonne connexion. Ceux qui en avaient le plus besoin, loin des villes, n'y avaient pas accès.
 

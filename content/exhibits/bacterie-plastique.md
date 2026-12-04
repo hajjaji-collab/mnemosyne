@@ -7,8 +7,9 @@ kind: fait
 who: Shosuke Yoshida, Kohei Oda et leur équipe au Japon
 falc: Au Japon, des chercheurs trouvent près d'une usine de recyclage une bactérie qui se nourrit du plastique des bouteilles.
 image: /exhibits/bacterie-plastique.webp
-alt: Une bouteille en plastique grignotée par de petites bactéries rondes, des miettes qui tombent.
-credit: Illustration originale de l'équipe
+alt: "Un mur de bouteilles en plastique compactées, transparentes et vertes, en attente de recyclage."
+credit: "Image : Tony Webster, CC BY 2.0, via Wikimedia Commons"
+creditUrl: https://commons.wikimedia.org/wiki/File:Plastic_Bottles_-_Waste_(7992944072).jpg
 sources:
   - https://www.science.org/doi/10.1126/science.aad6359
 ---

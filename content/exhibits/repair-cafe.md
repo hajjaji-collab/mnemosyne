@@ -7,8 +7,9 @@ kind: fait
 who: Martine Postma et les bénévoles d'Amsterdam
 falc: Une journaliste ouvre à Amsterdam un café où des bénévoles aident les gens à réparer leurs objets au lieu de les jeter. L'idée fait le tour du monde.
 image: /exhibits/repair-cafe.webp
-alt: Une longue table où des silhouettes réparent un grille-pain, une lampe et une roue de vélo, avec des tasses de café.
-credit: Illustration originale de l'équipe
+alt: "Des bénévoles et des visiteurs réparent ensemble des objets autour d'une grande table dans un Repair Café."
+credit: "Image : Ilvy Njiokiktjien, CC BY-SA 3.0, via Wikimedia Commons"
+creditUrl: https://commons.wikimedia.org/wiki/File:Repair_Cafe_by_Ilvy_Njiokiktjien.jpg
 sources:
   - https://www.repaircafe.org/en/about/
 ---

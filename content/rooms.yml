@@ -2,36 +2,54 @@
 - id: vivant
   name: Vivant & Santé
   tagline: Soigner, comprendre et réparer le vivant.
-  colour: "#2f7d5b"
+  colour: "#4e6a3f"
   order: 1
+  numeral: I
+  vibe: "La serre"
+  decor: "Une serre de fer et de verre, comme au XIXᵉ siècle, où les souvenirs poussent entre les fougères."
   floorPlan: { x: 20, y: 20, w: 180, h: 170 }
 - id: climat
   name: Climat & Énergie
   tagline: Apprendre à habiter une planète qui change.
-  colour: "#1f6f8b"
+  colour: "#3a6380"
   order: 2
+  numeral: II
+  vibe: "Le pavillon des vents"
+  decor: "Un pavillon Art déco ouvert sur la mer et le soleil, où l'on écoute le vent tourner."
   floorPlan: { x: 210, y: 20, w: 180, h: 170 }
 - id: espace
   name: Espace
   tagline: Regarder plus loin, aller plus loin.
-  colour: "#142a6e"
+  colour: "#2b4a8b"
   order: 3
+  numeral: III
+  vibe: "L’observatoire"
+  decor: "Un vieil observatoire aux cercles de laiton, sous un ciel d'étoiles de 2046."
   floorPlan: { x: 400, y: 20, w: 180, h: 170 }
 - id: numerique
   name: Numérique & IA
   tagline: Des machines qui calculent, apprennent et nous aident.
-  colour: "#5b3a8f"
+  colour: "#5e2d50"
   order: 4
+  numeral: IV
+  vibe: "Le cabinet des machines"
+  decor: "Des cartes perforées de métier à tisser aux circuits lumineux : les machines qui pensent."
   floorPlan: { x: 20, y: 210, w: 180, h: 170 }
 - id: societe
   name: Société
   tagline: Vivre ensemble, autrement.
-  colour: "#a3472f"
+  colour: "#8e2b22"
   order: 5
+  numeral: V
+  vibe: "L’agora"
+  decor: "Une place de mosaïque et d'affiches, où l'on débat et où l'on vit ensemble."
   floorPlan: { x: 210, y: 210, w: 180, h: 170 }
 - id: curiosites
   name: Cabinet des curiosités
   tagline: Inventions étranges et hasards heureux.
-  colour: "#7a5a12"
+  colour: "#86601f"
   order: 6
+  numeral: VI
+  vibe: "La chambre des merveilles"
+  decor: "Un cabinet de bois sombre et de laiton, plein d'objets étranges et d'étiquettes à la plume."
   floorPlan: { x: 400, y: 210, w: 180, h: 170 }

@@ -25,6 +25,8 @@ export const Exhibit = z
     image: z.string(),
     alt: z.string().min(10),
     credit: z.string(),
+    /** Source page of the image (licence and author), e.g. on Wikimedia Commons. */
+    creditUrl: z.string().url().optional(),
     sources: z.array(z.url()).default([]),
     anomaly: z.string().optional(),
     body: z.string().min(50),
@@ -44,6 +46,12 @@ export const RoomInfo = z.object({
   tagline: z.string().min(2),
   colour: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   order: z.number().int(),
+  /** Roman numeral shown on doors and room headers (I–VI). */
+  numeral: z.string().regex(/^[IVX]+$/),
+  /** Name of the room's ambiance, e.g. "La serre". */
+  vibe: z.string().min(2),
+  /** One sentence describing the décor, read on the room's page. */
+  decor: z.string().min(10),
   floorPlan: z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() }),
 })
 export type RoomInfo = z.infer<typeof RoomInfo>
@@ -233,6 +241,11 @@ export function getExhibits(filter: ExhibitFilter = {}): Exhibit[] {
     .sort((a, b) => a.year - b.year || a.title.localeCompare(b.title, 'fr'))
 }
 
+/** True when the exhibit's image file exists in public/. Missing images get a "restoration" placeholder. */
+export function hasImage(exhibit: Pick<Exhibit, 'image'>): boolean {
+  return fs.existsSync(path.join(process.cwd(), 'public', exhibit.image))
+}
+
 export function getExhibit(slug: string): Exhibit | undefined {
   return catalogue().exhibits.find((e) => e.slug === slug)
 }
@@ -298,10 +311,10 @@ export function anomalyAt(target: Anomaly['target']): Anomaly | undefined {
 }
 
 /** Image credits, one entry per exhibit, sorted by title. */
-export function getCredits(): { slug: string; title: string; image: string; credit: string }[] {
+export function getCredits(): { slug: string; title: string; image: string; credit: string; creditUrl?: string }[] {
   return [...catalogue().exhibits]
     .sort((a, b) => a.title.localeCompare(b.title, 'fr'))
-    .map(({ slug, title, image, credit }) => ({ slug, title, image, credit }))
+    .map(({ slug, title, image, credit, creditUrl }) => ({ slug, title, image, credit, creditUrl }))
 }
 
 /** The daily schedule of ephemeral exhibitions, in file order. */

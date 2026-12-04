@@ -17,12 +17,19 @@ export default function Page() {
         {credits.map((c) => (
           <li key={c.slug}>
             <Link href={`/oeuvres/${c.slug}`}>{c.title}</Link> : {c.credit}
+            {c.creditUrl && (
+              <>
+                {' '}
+                (<a href={c.creditUrl}>source et licence</a>)
+              </>
+            )}
           </li>
         ))}
       </ul>
       <h2>Polices</h2>
       <p>
-        Raleway, Source Sans 3 et Atkinson Hyperlegible, sous licence SIL Open Font License, servies depuis ce site.
+        Instrument Serif, Source Sans 3, IBM Plex Mono et Atkinson Hyperlegible, sous licence SIL Open Font License,
+        servies depuis ce site.
       </p>
     </div>
   )

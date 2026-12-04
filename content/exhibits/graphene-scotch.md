@@ -7,8 +7,9 @@ kind: fait
 who: Andre Geim et Konstantin Novoselov
 falc: Deux chercheurs utilisent du ruban adhésif sur une mine de crayon. Ils obtiennent le graphène, un matériau très fin et très solide, et gagnent un prix Nobel.
 image: /exhibits/graphene-scotch.webp
-alt: Un rouleau de ruban adhésif qui décolle de la mine d'un crayon une feuille lumineuse en nid d'abeille.
-credit: Illustration originale de l'équipe
+alt: "Modèle en 3D d'un feuillet de graphène : des atomes de carbone reliés en nid d'abeille sur fond sombre."
+credit: "Image : Benjah-bmm27, domaine public, via Wikimedia Commons"
+creditUrl: https://commons.wikimedia.org/wiki/File:Graphite-sheet-3D-balls.png
 sources:
   - https://www.nobelprize.org/prizes/physics/2010/summary/
 ---

@@ -7,8 +7,9 @@ kind: futur
 who: Des entreprises pionnières, des syndicats et des chercheurs en sciences sociales
 falc: Beaucoup de gens travaillent quatre jours par semaine au lieu de cinq. Ils ont plus de temps pour leur famille, leur santé et leur quartier.
 image: /exhibits/semaine-quatre-jours.webp
-alt: Un calendrier de la semaine dont la colonne du vendredi devient une prairie ensoleillée.
-credit: Illustration originale de l'équipe
+alt: "Des promeneurs profitent d'une pelouse ensoleillée dans un parc aux arbres en fleurs."
+credit: "Image : Stephen Craven, CC BY-SA 2.0, via Wikimedia Commons"
+creditUrl: https://commons.wikimedia.org/wiki/File:Relaxing_on_the_lawn_-_geograph.org.uk_-_2361908.jpg
 ---
 Je me souviens des premiers essais, dans les années 2020 : quelques entreprises testent la semaine de quatre jours, sans baisser les salaires. Les chercheurs mesurent tout. Les salariés sont moins fatigués, moins souvent malades, et travaillent souvent aussi bien.
 

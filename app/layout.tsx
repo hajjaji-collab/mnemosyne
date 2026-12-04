@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Atkinson_Hyperlegible, Raleway, Source_Sans_3 } from 'next/font/google'
+import { Atkinson_Hyperlegible, IBM_Plex_Mono, Instrument_Serif, Source_Sans_3 } from 'next/font/google'
 import Link from 'next/link'
 import { A11yPanel } from '@/components/A11yPanel'
 import { AnomalyHunt } from '@/components/anomalies/AnomalyHunt'
@@ -13,7 +13,10 @@ import { siteUrl } from '@/lib/site'
 import './globals.css'
 
 // next/font self-hosts the files: no request to Google at runtime.
-const raleway = Raleway({ subsets: ['latin'], variable: '--font-raleway', weight: ['700', '800'] })
+// Instrument Serif: a tall, condensed, high-contrast serif for titles (a Renaissance-catalogue feel).
+// Plex Mono: metadata (years, numbers).
+const instrument = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-instrument' })
+const plexMono = IBM_Plex_Mono({ subsets: ['latin'], variable: '--font-plex-mono', weight: ['400', '500'] })
 const sourceSans = Source_Sans_3({ subsets: ['latin'], variable: '--font-source-sans' })
 const atkinson = Atkinson_Hyperlegible({
   subsets: ['latin'],
@@ -30,9 +33,27 @@ export const metadata: Metadata = {
     "Un musée en ligne des réussites de l'humanité entre 2006 et 2046, raconté par quelqu'un qui revient de 2046. Ses souvenirs commencent à s'effacer.",
 }
 
+/** The museum's mark: an arched doorway holding an hourglass whose sand flows upward. */
+function LogoMark() {
+  return (
+    <svg className="site-logo-mark" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M6 38V18a14 14 0 0 1 28 0v20" fill="none" stroke="var(--brass)" strokeWidth="2.2" />
+      <path d="M2 38h36" stroke="var(--brass)" strokeWidth="2.2" />
+      <path d="M14 14h12l-6 9 6 9H14l6-9z" fill="none" stroke="var(--ink)" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M17 15h6l-3 4.5z" fill="url(#holo-mark)" />
+      <defs>
+        <linearGradient id="holo-mark" x1="0" x2="1">
+          <stop offset="0" stopColor="#d4a24c" />
+          <stop offset="1" stopColor="#a2352a" />
+        </linearGradient>
+      </defs>
+    </svg>
+  )
+}
+
 const nav = [
   { href: '/', label: 'Hall' },
-  { href: '/#salles', label: 'Salles' },
+  { href: '/salles', label: 'Salles' },
   { href: '/frise', label: 'Frise' },
   { href: '/visites', label: 'Visites' },
   { href: '/expositions', label: 'Expositions' },
@@ -58,7 +79,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="fr"
-      className={`${raleway.variable} ${sourceSans.variable} ${atkinson.variable}`}
+      className={`${instrument.variable} ${plexMono.variable} ${sourceSans.variable} ${atkinson.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -69,21 +90,20 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           Aller au contenu
         </a>
 
-        <header className="bg-night text-white">
+        <header className="site-header">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-            <Link
-              href="/"
-              className="font-display text-xl font-extrabold tracking-wide text-white no-underline"
-            >
-              MNÉMOSYNE
+            <Link href="/" className="site-logo">
+              <LogoMark />
+              <span>
+                <span className="site-logo-word">MNÉMOSYNE</span>
+                <span className="site-logo-sub">musée des souvenirs du futur · 2006–2046</span>
+              </span>
             </Link>
-            <nav aria-label="Navigation principale">
-              <ul className="flex flex-wrap gap-x-4 gap-y-1">
+            <nav aria-label="Navigation principale" className="site-nav">
+              <ul className="flex flex-wrap gap-x-1 gap-y-1">
                 {nav.map((item) => (
                   <li key={item.href}>
-                    <Link href={item.href} className="text-white underline-offset-4 hover:underline">
-                      {item.label}
-                    </Link>
+                    <Link href={item.href}>{item.label}</Link>
                   </li>
                 ))}
               </ul>
@@ -93,27 +113,33 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
               <A11yPanel />
             </div>
           </div>
+          <hr className="holo-line" />
         </header>
 
         <main id="contenu" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
           {children}
         </main>
 
-        <footer className="border-t border-line bg-panel">
-          <div className="mx-auto max-w-6xl px-4 py-6 text-sm">
-            <nav aria-label="Informations du site">
-              <ul className="flex flex-wrap gap-x-5 gap-y-2">
-                {footerLinks.map((item) => (
-                  <li key={item.href}>
-                    <Link href={item.href}>{item.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <FooterClock reverseIn="/salles/curiosites" anomaly={clockAnomaly} />
-            <p className="mt-3 text-muted">
-              MNÉMOSYNE, un musée des souvenirs du futur. Nuit de l&apos;Info 2026.
-            </p>
+        <footer className="site-footer border-t border-line">
+          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 text-sm md:grid-cols-[1.2fr_2fr]">
+            <div className="grid content-start gap-2">
+              <p className="site-logo-word">MNÉMOSYNE</p>
+              <p className="text-muted">
+                Un musée des réussites de l&apos;humanité, de 2006 à 2046, gardé de mémoire. Nuit de l&apos;Info 2026.
+              </p>
+            </div>
+            <div className="grid content-start gap-3">
+              <nav aria-label="Informations du site">
+                <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                  {footerLinks.map((item) => (
+                    <li key={item.href}>
+                      <Link href={item.href}>{item.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <FooterClock reverseIn="/salles/curiosites" anomaly={clockAnomaly} />
+            </div>
           </div>
         </footer>
 

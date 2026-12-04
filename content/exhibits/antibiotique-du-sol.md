@@ -7,8 +7,9 @@ kind: futur
 who: Un collectif mondial de biologistes, d'agriculteurs et d'élèves qui ont prélevé des échantillons de terre
 falc: Des milliers de personnes envoient des poignées de terre aux chercheurs. Dans l'une d'elles, ils trouvent un microbe qui soigne les infections devenues incurables.
 image: /exhibits/antibiotique-du-sol.webp
-alt: Une coupe de terre avec des racines et des microbes lumineux, d'où pousse une gélule comme une jeune plante.
-credit: Illustration originale de l'équipe
+alt: "Colonies d'actinomycètes, des bactéries du sol, en spirales blanches et nacrées sur une boîte de culture."
+credit: "Image : Mishosi, CC BY-SA 4.0, via Wikimedia Commons"
+creditUrl: https://commons.wikimedia.org/wiki/File:%D0%90%D0%BA%D1%82%D0%B8%D0%BD%D0%BE%D0%BC%D0%B8%D1%86%D0%B5%D1%82%D1%8B_2.jpg
 ---
 Dans les années 2020, les médecins s'inquiètent : de plus en plus de bactéries résistent aux antibiotiques. Une simple infection peut redevenir mortelle. Je me souviens de l'idée folle qui a suivi : demander à tout le monde d'envoyer une poignée de terre de son jardin, de son champ ou de sa cour d'école.
 
