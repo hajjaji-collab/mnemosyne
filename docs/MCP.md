@@ -2,7 +2,7 @@
 
 The museum is also an **MCP server**, so any AI assistant can visit it, plan a visit and (with permission) write in the guestbook.
 
-- Endpoint: `https://<app>.vercel.app/api/mcp` (Streamable HTTP, stateless)
+- Endpoint: `https://mnemosyne-hajjejimohamed900-3846s-projects.vercel.app/api/mcp` (Streamable HTTP, stateless)
 - Code: `app/api/[transport]/route.ts` registers the tools; each one is a thin wrapper in `lib/mcp/tools.ts` over the same `lib/` functions the website uses.
 
 ## Tools
@@ -29,7 +29,7 @@ The read tools are open. `leave_memory` is the only tool that acts.
 Claude Code:
 
 ```bash
-claude mcp add --transport http musee https://<app>.vercel.app/api/mcp --header "Authorization: Bearer <token>"
+claude mcp add --transport http musee https://mnemosyne-hajjejimohamed900-3846s-projects.vercel.app/api/mcp --header "Authorization: Bearer <token>"
 ```
 
 Drop the `--header` part for read-only access.
@@ -41,14 +41,14 @@ Claude Desktop (`claude_desktop_config.json`), through `mcp-remote` for stdio-on
   "mcpServers": {
     "musee": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://<app>.vercel.app/api/mcp", "--header", "Authorization: Bearer ${MNEMO_TOKEN}"],
+      "args": ["-y", "mcp-remote", "https://mnemosyne-hajjejimohamed900-3846s-projects.vercel.app/api/mcp", "--header", "Authorization: Bearer ${MNEMO_TOKEN}"],
       "env": { "MNEMO_TOKEN": "<token>" }
     }
   }
 }
 ```
 
-Clients that speak Streamable HTTP directly only need `{ "url": "https://<app>.vercel.app/api/mcp" }` plus the header.
+Clients that speak Streamable HTTP directly only need `{ "url": "https://mnemosyne-hajjejimohamed900-3846s-projects.vercel.app/api/mcp" }` plus the header.
 
 ## Demo script
 

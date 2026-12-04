@@ -496,7 +496,11 @@ body:has(.mnemo) { padding-bottom: 6rem; }
   line-height: 1.1rem;
   text-align: center;
 }
+/* The bubble opens above the button without resizing the docked corner, so nothing shifts. */
 .mnemo-bubble {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.5rem);
   width: min(22rem, calc(100vw - 1.5rem));
   max-height: calc(100vh - 8rem);
   overflow-y: auto;
