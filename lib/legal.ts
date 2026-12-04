@@ -1,10 +1,10 @@
 // Legal identity of the site, used by /mentions-legales, /confidentialite and docs/conformite.
 // TEAM: fill in the placeholders before submitting, and check the hosts' addresses on their sites.
 export const legal = {
-  publisher: '[Nom de l’équipe], équipe participant à la Nuit de l’Info 2026',
+  publisher: 'KHAOS, équipe participant à la Nuit de l’Info 2026',
   publisherStatus: 'Groupe d’étudiantes et d’étudiants, projet non commercial',
-  director: '[Prénom Nom], membre de l’équipe',
-  contactEmail: '[contact@exemple.fr]',
+  director: 'Mohamed HAJJAJI, membre de l’équipe',
+  contactEmail: 'hajjejimohamed900@gmail.com',
   host: {
     name: 'Vercel Inc.',
     address: '440 N Barranca Ave #4133, Covina, CA 91723, États-Unis',
