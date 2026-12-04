@@ -12,7 +12,7 @@ An OpenAI-compatible free tier, called with plain `fetch` (`POST {AI_BASE_URL}/c
 
 ```
 AI_BASE_URL=https://api.groq.com/openai/v1   # in service; Mistral: https://api.mistral.ai/v1
-AI_MODEL=llama-3.1-8b-instant
+AI_MODEL=openai/gpt-oss-20b
 AI_API_KEY=<key>
 ```
 
