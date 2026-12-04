@@ -48,7 +48,7 @@ Le registre complet est dans `docs/conformite/REGISTRE.md`. Résumé :
 |---|---|---|
 | Vercel Inc. | Hébergement du site, journaux techniques | États-Unis (Data Privacy Framework) |
 | Upstash, Inc. | Base de données Redis (livre d'or, compteur) | Base créée en région UE |
-| Groq LLC | Réponses du copilote (modèle `llama-3.1-8b-instant`) | États-Unis (transfert hors UE, clauses contractuelles types) |
+| Groq LLC | Réponses du copilote (modèle `openai/gpt-oss-20b`) | États-Unis (transfert hors UE, clauses contractuelles types) |
 
 ## 5. LCEN et droits des personnes
 
