@@ -29,7 +29,7 @@ The deliverable is a **hosted web app** visited by the jury. Nothing else counts
 7. **Secrets live only in server env vars.** Never put a secret in a `NEXT_PUBLIC_*` variable, and never call the AI provider or Supabase from the browser.
 8. **No third-party requests on page load.** No analytics tags, no social SDKs, no Google Fonts CDN (use `next/font`, which self-hosts), no external images.
 9. **Text never fades.** Only images and decoration do.
-10. **Out of scope:** 3D/WebGL anywhere except the S15 lobby, the room galleries and the `/visite-3d` walk (all in `components/lobby3d/`, always optional over the 2D page; see `docs/VISITE-3D.md`), multiplayer, user accounts, a CMS, a vector database, microservices, a second repo. Do not add them.
+10. **Out of scope:** 3D/WebGL anywhere except the S15 lobby, the room galleries, the `/visite-3d` walk and the hallway between pages (all in `components/lobby3d/`, always optional over the 2D page; see `docs/VISITE-3D.md`), multiplayer, user accounts, a CMS, a vector database, microservices, a second repo. Do not add them.
 11. **No copyrighted characters or assets.** The mascot is original. Images are original, generated, or Wikimedia Commons with credits.
 12. **UI copy is in French.** Code, comments and docs are in English.
 
@@ -47,7 +47,7 @@ The deliverable is a **hosted web app** visited by the jury. Nothing else counts
 | Database | Supabase Postgres (EU region), accessed only from route handlers with the service-role key |
 | Tests | Vitest (unit tests for `lib/`), Playwright + `@axe-core/playwright` (smoke + accessibility) |
 | Hosting | Vercel, with a preview deploy for each PR and production on `main` |
-| 3D (S15 lobby, room galleries, `/visite-3d` only) | `three`, `@react-three/fiber`, `@react-three/drei`. Primitive and procedural geometry only: no imported models, no custom shaders. Never imported outside `components/lobby3d/`. |
+| 3D (S15 lobby, room galleries, `/visite-3d`, hallway only) | `three`, `@react-three/fiber`, `@react-three/drei`. Primitive and procedural geometry only: no imported models, no custom shaders. Never imported outside `components/lobby3d/`. |
 | Fonts | `next/font`: Raleway (display), Source Sans 3 (text), Atkinson Hyperlegible (legibility option) |
 
 Package manager: `pnpm`. Node: LTS.
@@ -294,7 +294,7 @@ Each slice: create a branch `sN-short-name`, implement it, run `pnpm build && pn
 **Anomalies:** 7 deliberate inconsistencies that fit the lore, are discoverable without being obvious, and are listed in `content/anomalies.yml`:
 1. An exhibit dated **2051** (after 2046).
 2. The year **2033 appears twice** on the timeline.
-3. The floor plan has a door to **"Salle 7"**, which leads to the in-lore 404.
+3. ~~The floor plan has a door to **"Salle 7"**~~ — removed by the team (the page had no content); 6 anomalies remain.
 4. One exhibit's caption **changes on each visit** (one of 3 variants).
 5. The footer clock **runs backwards** in the Cabinet des curiosités.
 6. Mnémo's reflection shows **a different face** for one frame when idle.

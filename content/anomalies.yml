@@ -13,14 +13,6 @@
   what: L'année 2033 apparaît deux fois sur la frise.
   intent: Une année vécue deux fois. Le narrateur hésite entre deux versions de la même année.
   hint: Sur la frise, une année a un écho.
-- id: salle-7
-  target: floor-plan
-  where: Le plan du Hall, coin en bas à droite
-  what: Une petite porte « Salle 7 » apparaît sur le plan alors que le musée n'a que six salles. Elle mène à une page introuvable.
-  intent: Une salle que le musée a oubliée, ou qui n'existe pas encore.
-  hint: Comptez les portes du plan.
-  label: Salle 7
-  href: /salles/7
 - id: legende-changeante
   target: exhibit-caption
   where: Cabinet des curiosités, souvenir « La bibliothèque qui oublie »

@@ -11,6 +11,8 @@ export type Prefs = {
   mascot: { minimised: boolean; muted: boolean; level: 'discret' | 'normal' | 'bavard' }
   /** Hall view: the immersive 3D lobby (on capable devices) or the 2D plan. */
   lobby: '3d' | '2d'
+  /** The short 3D hallway walk between pages (computers only; never with reduced motion). */
+  hallway: boolean
 }
 
 export const PREFS_KEY = 'mnemo:prefs'
@@ -24,6 +26,7 @@ export const defaultPrefs: Prefs = {
   stableMemory: false,
   mascot: { minimised: false, muted: true, level: 'normal' },
   lobby: '3d',
+  hallway: true,
 }
 
 /** Merges unknown stored data over the defaults, keeping only valid values. */
@@ -44,6 +47,7 @@ export function normalisePrefs(raw: unknown): Prefs {
       level: m.level === 'discret' || m.level === 'bavard' ? m.level : 'normal',
     },
     lobby: p.lobby === '2d' ? '2d' : '3d',
+    hallway: bool(p.hallway, defaultPrefs.hallway),
   }
 }
 

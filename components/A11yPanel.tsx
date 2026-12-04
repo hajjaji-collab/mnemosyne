@@ -30,6 +30,11 @@ const toggles = [
     label: 'Mémoire stable',
     hint: 'Les images ne s’effacent plus : tous les souvenirs restent nets.',
   },
+  {
+    key: 'hallway',
+    label: 'Couloir 3D entre les pages',
+    hint: 'Une courte traversée en 3D (1 seconde) quand vous changez de page, sur ordinateur. Jamais si les animations sont réduites.',
+  },
 ] as const satisfies readonly { key: keyof Prefs; label: string; hint: string }[]
 
 const triggerClass =

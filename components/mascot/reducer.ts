@@ -76,7 +76,7 @@ export function react(event: MuseumEvent, ctx: MascotContext): Line | null {
         : { text: `Quoi ?! Vous l’avez vue aussi ? (${event.found} sur ${event.total})`, pose: 'worried', level: 'normal' }
     case 'not-found':
       return {
-        text: 'La Salle 7 ? Je… je ne me souviens pas de l’avoir construite. Revenons au Hall, voulez-vous ?',
+        text: 'Cette salle ? Je… je ne me souviens pas de l’avoir construite. Revenons au Hall, voulez-vous ?',
         pose: 'worried',
         level: 'normal',
       }
