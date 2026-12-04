@@ -44,6 +44,15 @@ export function RoomView({ room, exhibits, kind, otherRooms }: Props) {
             <h1 className="text-4xl sm:text-6xl">{room.name}</h1>
             <p className="max-w-2xl text-lg">{room.tagline}</p>
             <p className="max-w-2xl text-muted">{room.decor}</p>
+            <figure className="room-epigraph">
+              <blockquote lang="fr">
+                <p>« {room.quote.text} »</p>
+              </blockquote>
+              <figcaption>
+                — {room.quote.author}, <cite>{room.quote.source}</cite>
+              </figcaption>
+              <p className="room-epigraph-meaning">{room.quote.meaning}</p>
+            </figure>
           </div>
         </div>
       </header>

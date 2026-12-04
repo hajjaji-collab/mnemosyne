@@ -7,6 +7,11 @@
   numeral: I
   vibe: "La serre"
   decor: "Une serre de fer et de verre, comme au XIXᵉ siècle, où les souvenirs poussent entre les fougères."
+  quote:
+    text: "Science sans conscience n’est que ruine de l’âme."
+    author: "François Rabelais"
+    source: "Pantagruel, 1532"
+    meaning: "Couper et réparer l’ADN donne un pouvoir immense. Cette salle raconte aussi comment on a appris à s’en servir avec prudence."
   floorPlan: { x: 20, y: 20, w: 180, h: 170 }
 - id: climat
   name: Climat & Énergie
@@ -16,6 +21,11 @@
   numeral: II
   vibe: "Le pavillon des vents"
   decor: "Un pavillon Art déco ouvert sur la mer et le soleil, où l'on écoute le vent tourner."
+  quote:
+    text: "Rien ne se perd, rien ne se crée, tout se transforme."
+    author: "D’après Antoine Lavoisier"
+    source: "Traité élémentaire de chimie, 1789"
+    meaning: "L’énergie ne disparaît pas : on a appris à la prendre au vent et au soleil plutôt qu’au sous-sol."
   floorPlan: { x: 210, y: 20, w: 180, h: 170 }
 - id: espace
   name: Espace
@@ -25,6 +35,11 @@
   numeral: III
   vibe: "L’observatoire"
   decor: "Un vieil observatoire aux cercles de laiton, sous un ciel d'étoiles de 2046."
+  quote:
+    text: "Le silence éternel de ces espaces infinis m’effraie."
+    author: "Blaise Pascal"
+    source: "Pensées, 1670"
+    meaning: "Trois siècles plus tard, on y envoie des télescopes et des voix : la peur est devenue curiosité."
   floorPlan: { x: 400, y: 20, w: 180, h: 170 }
 - id: numerique
   name: Numérique & IA
@@ -34,6 +49,11 @@
   numeral: IV
   vibe: "Le cabinet des machines"
   decor: "Des cartes perforées de métier à tisser aux circuits lumineux : les machines qui pensent."
+  quote:
+    text: "Plutôt la tête bien faite que bien pleine."
+    author: "Michel de Montaigne"
+    source: "Essais, livre I, 1580"
+    meaning: "Quand les machines retiennent tout à notre place, il nous reste l’essentiel : comprendre, juger, choisir."
   floorPlan: { x: 20, y: 210, w: 180, h: 170 }
 - id: societe
   name: Société
@@ -43,6 +63,11 @@
   numeral: V
   vibe: "L’agora"
   decor: "Une place de mosaïque et d'affiches, où l'on débat et où l'on vit ensemble."
+  quote:
+    text: "Les hommes naissent et demeurent libres et égaux en droits."
+    author: "Déclaration des droits de l’homme et du citoyen"
+    source: "Article premier, 1789"
+    meaning: "Une phrase de plus de deux siècles, que chaque génération doit encore rendre vraie, pour toutes et tous."
   floorPlan: { x: 210, y: 210, w: 180, h: 170 }
 - id: curiosites
   name: Cabinet des curiosités
@@ -52,4 +77,9 @@
   numeral: VI
   vibe: "La chambre des merveilles"
   decor: "Un cabinet de bois sombre et de laiton, plein d'objets étranges et d'étiquettes à la plume."
+  quote:
+    text: "Dans les champs de l’observation, le hasard ne favorise que les esprits préparés."
+    author: "Louis Pasteur"
+    source: "Discours de Lille, 1854"
+    meaning: "Les hasards heureux de ce cabinet ne sont pas de la chance : quelqu’un regardait au bon moment."
   floorPlan: { x: 400, y: 210, w: 180, h: 170 }
