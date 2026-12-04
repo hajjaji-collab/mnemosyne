@@ -35,7 +35,6 @@ test.describe('desktop', () => {
   test('enter a room by keyboard, read a work, leave with Escape', async ({ page }) => {
     test.setTimeout(90_000)
     await page.goto('/visite-3d')
-    await page.getByRole('button', { name: 'Entrer dans le musée en 3D' }).click()
     await expect(doors(page)).toHaveCount(6, { timeout: 15_000 })
     await page.locator('.lobby3d canvas').waitFor()
     await page.waitForTimeout(2500)
@@ -96,7 +95,6 @@ test.describe('desktop', () => {
   test('first person: walk through a door, back out of the room, Escape ends the mode', async ({ page }) => {
     test.setTimeout(90_000)
     await page.goto('/visite-3d')
-    await page.getByRole('button', { name: 'Entrer dans le musée en 3D' }).click()
     await expect(doors(page)).toHaveCount(6, { timeout: 15_000 })
     await page.locator('.lobby3d canvas').waitFor()
     await page.waitForTimeout(1500)
@@ -125,6 +123,13 @@ test.describe('desktop', () => {
     await expect(play).toHaveAttribute('aria-pressed', 'false')
     await expect(page.locator('.fp-crosshair')).toHaveCount(0)
     await expect(page.getByText(/La visite 3D n.a pas pu démarrer/)).toHaveCount(0)
+  })
+
+  test('the hall opens without a click, with a full screen button', async ({ page }) => {
+    await page.goto('/visite-3d')
+    await expect(doors(page)).toHaveCount(6, { timeout: 15_000 })
+    await expect(page.locator('.lobby3d canvas')).toHaveCount(1)
+    await expect(page.getByRole('button', { name: 'Plein écran' })).toBeVisible()
   })
 
   test('room pages link into the visit', async ({ page }) => {
