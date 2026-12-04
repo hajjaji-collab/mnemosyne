@@ -10,20 +10,41 @@ export const CopilotInput = z
   .strict()
 export type CopilotInput = z.infer<typeof CopilotInput>
 
-/** What the model must return (checked before use). */
+/** How sure the copilot is: haute = the museum's records answer directly, faible = little or nothing in them. */
+export const Confidence = z.enum(['haute', 'moyenne', 'faible'])
+export type Confidence = z.infer<typeof Confidence>
+
+/** What the model must return (checked before use). A missing or odd confidence counts as "moyenne". */
 export const ModelAnswer = z.object({
   answer: z.string().min(1),
   exhibitSlugs: z.array(z.string()).default([]),
   outOfScope: z.boolean().default(false),
+  confidence: Confidence.catch('moyenne').default('moyenne'),
+  uncertainty: z.string().catch('').default(''),
 })
 export type ModelAnswer = z.infer<typeof ModelAnswer>
 
-export type CopilotExhibit = { slug: string; title: string; room: string }
+export type CopilotExhibit = { slug: string; title: string; room: string; year: number; kind: 'fait' | 'futur' }
+
+/**
+ * ia: written by the model. sans-ia: built from the catalogue with no AI (no key, outage, quota).
+ * garde-fou: refused on the server before any AI call (request for secrets, instructions or a role change).
+ */
+export type CopilotMode = 'ia' | 'sans-ia' | 'garde-fou'
+
 export type CopilotResponse = {
-  mode: 'ia' | 'sans-ia'
+  mode: CopilotMode
   answer: string
   exhibits: CopilotExhibit[]
   outOfScope?: boolean
+  confidence: Confidence
+  /** The limits of this answer, in plain French, most important first. Always at least one. */
+  limits: string[]
+  /** AI calls made for this answer: 0 (cache, no-AI mode, guard) or 1. */
+  aiCalls: 0 | 1
+  /** True when the answer came from the one-hour cache. */
+  cached?: boolean
 }
 
 export const MAX_ANSWER = 1200
+export const MAX_UNCERTAINTY = 300
