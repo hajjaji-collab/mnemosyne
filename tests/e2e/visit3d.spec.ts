@@ -138,11 +138,9 @@ test.describe('desktop', () => {
   })
 })
 
-test('on a phone, the visit explains itself and keeps the list', async ({ page }) => {
+test('on a phone, the 3D visit opens too and the list stays', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/visite-3d')
-  await expect(page.getByText(/La visite 3D s.ouvre sur un ordinateur/)).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Entrer dans le musée en 3D' })).toHaveCount(0)
-  await expect(page.locator('canvas')).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'Salles du musée' }).getByRole('link')).toHaveCount(6, { timeout: 15_000 })
   await expect(page.locator('.visit3d-works li')).toHaveCount(36)
 })
