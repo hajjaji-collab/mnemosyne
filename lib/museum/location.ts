@@ -53,7 +53,9 @@ function roomPlace(room: LocationRoom, detail: string): MuseumLocation {
 
 /** Where a page address is in the museum. Unknown addresses are "un couloir inconnu" (the 404 plays along). */
 export function locate(pathname: string, ctx: LocationContext): MuseumLocation {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+  const trimmed = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+  // The hall can be prerendered as "/index" on some hosts (Vercel): it is still the hall.
+  const path = trimmed === '' || trimmed === '/index' ? '/' : trimmed
   if (path === '/') return { zone: 'hall', label: 'Le grand hall', detail: 'Six portes, de 2006 à 2046', colour: BRASS }
   if (path === '/salles') return { zone: 'hall', label: 'Les six salles', detail: 'Le plan du musée', colour: BRASS }
 

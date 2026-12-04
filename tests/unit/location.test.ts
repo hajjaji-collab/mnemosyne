@@ -10,6 +10,8 @@ describe('locate', () => {
     expect(locate('/', ctx)).toMatchObject({ zone: 'hall', label: 'Le grand hall' })
     expect(locate('/salles', ctx).zone).toBe('hall')
     expect(locate('/salles/', ctx).zone).toBe('hall')
+    expect(locate('/index', ctx).label).toBe('Le grand hall')
+    expect(locate('', ctx).label).toBe('Le grand hall')
   })
 
   it('lights up a room, and the room of an exhibit', () => {
