@@ -2,11 +2,12 @@
 
 import { Canvas } from '@react-three/fiber'
 import { useRouter } from 'next/navigation'
-import { Component, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { DOOR_FADED, readRoomIntegrity } from '@/lib/museum/integrity'
 import { flags } from '@/lib/flags'
+import type { FirstPerson } from './firstPerson'
 import { FrameNav } from './FrameNav'
-import { RoomScene } from './RoomScene'
+import { EXIT_TARGET, RoomScene } from './RoomScene'
 import { CameraRig, FLY_MS, framePlacement, GALLERY_EYE, yawTo, type GalleryRoom, type GalleryWork } from './types'
 
 /** Any render error inside the canvas hides the gallery: the 2D grid below always stays. */
@@ -37,15 +38,20 @@ type Props = {
   hint?: string
   /** Where the camera looks first. Defaults to the first work; the visit faces the back wall and its dated title. */
   startYaw?: number
+  /** 3D visit only: the first-person controller (mouse look, walking, crosshair). */
+  fp?: FirstPerson
+  /** True while first-person mode is on: shows the crosshair and what it aims at. */
+  playing?: boolean
 }
 
-export default function Room3D({ room, works, reduced, stable, onFail, onPick, onExit, hint, startYaw }: Props) {
+export default function Room3D({ room, works, reduced, stable, onFail, onPick, onExit, hint, startYaw, fp, playing }: Props) {
   const router = useRouter()
   const yaws = useMemo(() => works.map((_, i) => yawTo(framePlacement(i, works.length).position)), [works])
   const [active, setActive] = useState(0)
   // The camera starts facing the first work.
   const [rig] = useState(() => {
-    const r = new CameraRig()
+    // In a room the visitor may look up and down a little more, to see the décor and the ceiling.
+    const r = new CameraRig((22 * Math.PI) / 180)
     r.lookAt(startYaw ?? yaws[0] ?? 0, true)
     return r
   })
@@ -92,6 +98,26 @@ export default function Room3D({ room, works, reduced, stable, onFail, onPick, o
       alive.current = false
     }
   }, [])
+
+  // First person: the crosshair's work (or the exit), and what a click does.
+  const [aim, setAim] = useState<number | null>(null)
+  const aimRef = useRef<number | null>(null)
+  useEffect(() => {
+    if (!fp) return
+    return fp.attach(rig, () => {
+      const i = aimRef.current
+      if (i === null || rig.flying) return
+      if (i === EXIT_TARGET) onExit?.()
+      else go(i)
+    })
+  }, [fp, rig, go, onExit])
+  const onAim = useCallback((i: number | null) => {
+    aimRef.current = i
+    setAim(i)
+    if (i !== null && i !== EXIT_TARGET) setActive(i)
+  }, [])
+  const aimedWork = playing && aim !== null && aim !== EXIT_TARGET ? works[aim] : null
+  const aimedExit = playing && aim === EXIT_TARGET
 
   const drag = useRef<{ x: number } | null>(null)
   const dragged = useRef(false)
@@ -140,24 +166,50 @@ export default function Room3D({ room, works, reduced, stable, onFail, onPick, o
                 rig={rig}
                 motion={!reduced}
                 stable={stable}
-                onHover={setActive}
+                onHover={(i) => !fp?.active && setActive(i)}
                 onSelect={(i) => {
+                  // While the mouse is captured, the crosshair handles clicks (fp.act).
+                  if (fp?.active) return
                   if (!dragged.current && document.documentElement.dataset.hunt !== 'true') go(i)
                 }}
                 onExit={
                   onExit
                     ? () => {
-                        if (!dragged.current) onExit()
+                        // While the mouse is captured, the crosshair handles clicks (fp.act).
+                        if (!fp?.active && !dragged.current) onExit()
                       }
                     : undefined
                 }
+                fp={fp}
+                onAim={onAim}
+                onWalkOut={onExit}
               />
             </Canvas>
           </div>
         </GalleryBoundary>
-        <p className="lobby3d-hint" aria-hidden="true">
-          {hint ?? 'Glissez pour regarder · flèches ← → pour changer d’œuvre'}
-        </p>
+        {playing ? (
+          <>
+            <div className="fp-crosshair" aria-hidden="true" data-on={aimedWork || aimedExit ? 'true' : 'false'} />
+            {aimedWork && (
+              <p className="fp-target" aria-hidden="true" style={{ borderColor: room.colour }}>
+                <span className="fp-target-key">Clic</span> Découvrir · <strong>{aimedWork.title}</strong>
+                <span className="fp-target-meta"> · {aimedWork.year}</span>
+              </p>
+            )}
+            {aimedExit && (
+              <p className="fp-target" aria-hidden="true">
+                <span className="fp-target-key">Clic</span> Sortie · <strong>retour au hall</strong>
+              </p>
+            )}
+            <p className="lobby3d-hint" aria-hidden="true">
+              Souris : regarder · ZQSD / WASD ou flèches : marcher · clic : découvrir une œuvre · sortie derrière vous · Échap : libérer la souris
+            </p>
+          </>
+        ) : (
+          <p className="lobby3d-hint" aria-hidden="true">
+            {hint ?? 'Glissez pour regarder · flèches ← → pour changer d’œuvre'}
+          </p>
+        )}
       </div>
       <FrameNav
         roomName={room.name}

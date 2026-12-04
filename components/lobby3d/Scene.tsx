@@ -2,9 +2,10 @@
 
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useMemo } from 'react'
-import { Vector3 } from 'three'
+import { useEffect, useMemo, useRef } from 'react'
+import { Vector3, type Group } from 'three'
 import { Door } from './Door'
+import { aimAt, type FirstPerson } from './firstPerson'
 import { Column } from './rooms/parts'
 import { floorTexture } from './textures'
 import { APOTHEM, type CameraRig, type LobbyDoor } from './types'
@@ -27,7 +28,18 @@ type Props = {
   stable: boolean
   onHover: (i: number) => void
   onSelect: (i: number) => void
+  /** First-person mode (3D visit): walking, crosshair aim, and walking through a door to enter it. */
+  fp?: FirstPerson
+  /** Called when the crosshair moves to another door (or to nothing: null). */
+  onAim?: (i: number | null) => void
+  /** Called when the visitor walks through a door (first person). */
+  onWalkThrough?: (i: number) => void
 }
+
+/** How far from the centre the visitor may walk: the hall's walls are at APOTHEM. */
+const WALK_RADIUS = APOTHEM - 0.9
+/** Walking this close to a door's centre goes through it. */
+const DOOR_REACH = 1.25
 
 /** Position on the floor at a distance from the centre, in the direction a camera with this yaw looks. */
 function along(yaw: number, distance: number, y: number): [number, number, number] {
@@ -37,16 +49,53 @@ function along(yaw: number, distance: number, y: number): [number, number, numbe
 const ease = (t: number) => 1 - Math.pow(1 - t, 3)
 
 /** The hexagonal hall: floor, six walls, a ceiling ring and doors. */
-export function Scene({ doors, yaws, faded, active, rig, motion, stable, onHover, onSelect }: Props) {
+export function Scene({ doors, yaws, faded, active, rig, motion, stable, onHover, onSelect, fp, onAim, onWalkThrough }: Props) {
   const flyTarget = useMemo(() => new Vector3(), [])
+  const flyFrom = useMemo(() => new Vector3(), [])
+  const targets = useRef<Group>(null)
+  const aimed = useRef<number | null>(null)
+  const entered = useRef(false)
 
   useFrame(({ camera }, delta) => {
-    const { yaw, flyIndex, flyT } = rig.step(delta, motion, performance.now())
-    camera.rotation.set(0, yaw, 0)
-    // Camera move toward a clicked door.
+    // First-person walking, kept inside the hall. Walking into a door goes through it.
+    if (fp?.active && !rig.flying) {
+      const { forward, strafe } = fp.axes()
+      fp.turn(rig, delta)
+      rig.walk(forward, strafe, delta)
+      const r = Math.hypot(rig.x, rig.z)
+      if (r > WALK_RADIUS) rig.place((rig.x / r) * WALK_RADIUS, (rig.z / r) * WALK_RADIUS)
+      // Only walking forward into a door opens it: backing away from one never does.
+      if (!entered.current && forward > 0) {
+        const i = doors.findIndex((d, k) => {
+          if (d.kind !== 'room') return false
+          const [dx, , dz] = along(yaws[k], APOTHEM, 0)
+          return Math.hypot(dx - rig.x, dz - rig.z) < DOOR_REACH
+        })
+        if (i >= 0 && onWalkThrough) {
+          entered.current = true
+          onWalkThrough(i)
+        }
+      }
+    }
+
+    const { yaw, pitch, x, z, flyIndex, flyT, fromX, fromZ } = rig.step(delta, motion, performance.now())
+    camera.rotation.set(pitch, yaw, 0)
     if (flyIndex !== null) {
-      flyTarget.set(...along(yaws[flyIndex], APOTHEM * 0.6, EYE.y))
-      camera.position.lerpVectors(EYE, flyTarget, ease(flyT))
+      // Camera move toward a chosen door, from wherever the visitor stands.
+      flyFrom.set(EYE.x + fromX, EYE.y, EYE.z + fromZ)
+      flyTarget.set(...along(yaws[flyIndex], APOTHEM * 0.82, EYE.y))
+      camera.position.lerpVectors(flyFrom, flyTarget, ease(flyT))
+    } else {
+      camera.position.set(EYE.x + x, EYE.y, EYE.z + z)
+    }
+
+    // The crosshair: which door is in the centre of the view.
+    if (fp?.active && onAim) {
+      const i = aimAt(camera, targets.current, 16)
+      if (i !== aimed.current) {
+        aimed.current = i
+        onAim(i)
+      }
     }
   })
 
@@ -147,12 +196,13 @@ export function Scene({ doors, yaws, faded, active, rig, motion, stable, onHover
         return <Column key={k} position={along(yaw, RADIUS - 0.55, 0)} colour="#ece6da" height={WALL_H} />
       })}
 
-      {/* Doors */}
+      {/* Doors (grouped so the crosshair can aim at them) */}
+      <group ref={targets}>
       {doors.map((door, i) => {
         const hidden = door.kind === 'hidden'
         return (
+          <group key={door.id} userData={{ target: i }}>
           <Door
-            key={door.id}
             door={door}
             number={i + 1}
             position={along(yaws[i], hidden ? RADIUS - 0.75 : APOTHEM, 0)}
@@ -162,9 +212,12 @@ export function Scene({ doors, yaws, faded, active, rig, motion, stable, onHover
             flicker={faded[i] && motion && !stable}
             onHover={() => onHover(i)}
             onSelect={() => onSelect(i)}
+            motion={motion}
           />
+          </group>
         )
       })}
+      </group>
 
     </>
   )
