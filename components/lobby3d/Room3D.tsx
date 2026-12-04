@@ -1,6 +1,8 @@
 'use client'
 
+import './threeConsole'
 import { Canvas } from '@react-three/fiber'
+import { FirstFrame } from './FirstFrame'
 import { useRouter } from 'next/navigation'
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { DOOR_FADED, readRoomIntegrity } from '@/lib/museum/integrity'
@@ -101,6 +103,9 @@ export default function Room3D({ room, works, reduced, stable, onFail, onPick, o
 
   // First person: the crosshair's work (or the exit), and what a click does.
   const [aim, setAim] = useState<number | null>(null)
+  // The canvas fades in after its first frames: no black box while the GPU compiles the scene.
+  // Set on the element directly (no React state), so becoming ready never re-renders the scene.
+  const canvasBox = useRef<HTMLDivElement>(null)
   const aimRef = useRef<number | null>(null)
   useEffect(() => {
     if (!fp) return
@@ -147,7 +152,7 @@ export default function Room3D({ room, works, reduced, stable, onFail, onPick, o
         }}
       >
         <GalleryBoundary onFail={onFail}>
-          <div aria-hidden="true" className="lobby3d-canvas">
+          <div aria-hidden="true" className="lobby3d-canvas" data-ready="false" ref={canvasBox}>
             <Canvas
               dpr={[1, 2]}
               camera={{ position: GALLERY_EYE, fov: 68, near: 0.1, far: 40 }}
@@ -184,8 +189,12 @@ export default function Room3D({ room, works, reduced, stable, onFail, onPick, o
                 onAim={onAim}
                 onWalkOut={onExit}
               />
+              <FirstFrame onReady={() => canvasBox.current?.setAttribute('data-ready', 'true')} />
             </Canvas>
           </div>
+          <p className="lobby3d-warming" aria-hidden="true">
+            La salle s’éclaire…
+          </p>
         </GalleryBoundary>
         {playing ? (
           <>

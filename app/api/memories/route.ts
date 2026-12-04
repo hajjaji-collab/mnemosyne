@@ -1,6 +1,6 @@
 import { flags } from '@/lib/flags'
 import { addMemory, checkMemory, listMemories } from '@/lib/db/memories'
-import { DbUnavailable } from '@/lib/db/supabase'
+import { DbUnavailable } from '@/lib/db/redis'
 import { clientKey, rateLimit } from '@/lib/ratelimit'
 
 const unavailable = () => Response.json({ error: 'Le livre d’or est momentanément indisponible.' }, { status: 503 })

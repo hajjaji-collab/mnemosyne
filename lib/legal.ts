@@ -10,14 +10,16 @@ export const legal = {
     address: '440 N Barranca Ave #4133, Covina, CA 91723, États-Unis',
     site: 'https://vercel.com',
   },
+  // Upstash's own site names the company and its state only ("Upstash, Inc. Based in California"):
+  // TEAM: add the postal address once confirmed (support@upstash.com), and pick an EU region when creating the database.
   database: {
-    name: 'Supabase Inc.',
-    address: '970 Toa Payoh North #07-04, Singapour 318992',
-    site: 'https://supabase.com',
-    region: 'Union européenne (région choisie à la création du projet)',
+    name: 'Upstash, Inc.',
+    address: 'Californie, États-Unis',
+    site: 'https://upstash.com',
+    region: 'Union européenne (région choisie à la création de la base, par exemple Francfort)',
   },
   ai: {
     recommended: 'Mistral AI, 15 rue des Halles, 75001 Paris, France (données traitées dans l’Union européenne)',
   },
-  guestbookRetention: 'jusqu’à la fermeture du musée, et au plus 12 mois après la Nuit de l’Info 2026',
+  guestbookRetention: 'jusqu’à la fermeture du musée, et au plus 12 mois : chaque souvenir s’efface automatiquement de la base 12 mois après son dépôt',
 } as const

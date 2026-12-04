@@ -27,7 +27,7 @@ export default function Page() {
       <h2>Hébergement de la base de données</h2>
       <p>
         {legal.database.name}, {legal.database.address}. <a href={legal.database.site}>{legal.database.site}</a>. Les
-        données du livre d&apos;or et du compteur de visites sont stockées dans un projet situé en{' '}
+        données du livre d&apos;or et du compteur de visites sont stockées dans une base Redis située en{' '}
         {legal.database.region}.
       </p>
 

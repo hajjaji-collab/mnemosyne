@@ -28,28 +28,35 @@ type Props = {
 
 /** A small museum label drawn on a canvas: year and title. Decorative, the HTML links carry the text. */
 function cartelTexture(work: GalleryWork): CanvasTexture {
-  return textTexture(512, 170, (g) => {
+  return textTexture(480, 204, (g) => {
     g.fillStyle = '#f6f1e6'
-    g.fillRect(0, 0, 512, 170)
+    g.fillRect(0, 0, 480, 204)
     g.fillStyle = '#b8862f'
-    g.fillRect(0, 0, 512, 5)
+    g.fillRect(0, 0, 480, 6)
     g.fillStyle = '#6b5a3a'
-    g.font = `500 24px ${monoFont()}`
-    g.fillText(String(work.year), 24, 46)
+    g.font = `600 30px ${monoFont()}`
+    g.fillText(String(work.year), 22, 50)
     g.fillStyle = '#1d1a14'
-    g.font = `40px ${displayFont()}`
-    let line = ''
-    let y = 98
-    for (const w of work.title.split(' ')) {
-      const next = line ? `${line} ${w}` : w
-      if (g.measureText(next).width > 464 && line) {
-        g.fillText(line, 24, y)
-        line = w
-        y += 42
-        if (y > 150) return
-      } else line = next
+    // Two lines of title at most, at the largest size that fits (an ellipsis if it still doesn't).
+    const words = work.title.split(' ')
+    let px = 44
+    let lines: string[] = []
+    for (; px >= 30; px -= 2) {
+      g.font = `${px}px ${displayFont()}`
+      lines = []
+      let line = ''
+      for (const w of words) {
+        const next = line ? `${line} ${w}` : w
+        if (g.measureText(next).width > 436 && line) {
+          lines.push(line)
+          line = w
+        } else line = next
+      }
+      lines.push(line)
+      if (lines.length <= 2 && lines.every((l) => g.measureText(l).width <= 436)) break
     }
-    g.fillText(line, 24, y)
+    if (lines.length > 2) lines = [lines[0], `${lines.slice(1).join(' ').slice(0, 26)}…`]
+    lines.forEach((l, i) => g.fillText(l, 22, 108 + i * (px + 8)))
   })
 }
 
@@ -85,6 +92,7 @@ export function GalleryFrame({ work, position, rotationY, colour, frameColour, g
       (t) => {
         if (!alive) return
         t.colorSpace = SRGBColorSpace
+        t.anisotropy = 16
         cover(t)
         setTexture(t)
       },
@@ -180,7 +188,7 @@ export function GalleryFrame({ work, position, rotationY, colour, frameColour, g
       </mesh>
       {/* Cartel, to the right of the frame */}
       <mesh position={[fw / 2 + 0.5, -0.35, 0.03]}>
-        <planeGeometry args={[0.72, 0.24]} />
+        <planeGeometry args={[0.8, 0.34]} />
         <meshBasicMaterial map={cartel} toneMapped={false} />
       </mesh>
     </group>

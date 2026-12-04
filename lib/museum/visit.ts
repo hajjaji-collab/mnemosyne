@@ -55,6 +55,8 @@ export type VisitRoom = {
   spanPhrase: string
   /** "3 faits réels et 3 souvenirs du futur" */
   summary: string
+  /** The room's epigraph: shown in the side panel and engraved on the 3D room's walls. */
+  quote: { text: string; author: string; source: string; meaning: string }
   /** Sorted by year: the frames hang in that order, so walking the room walks through time. */
   works: VisitWork[]
 }
@@ -87,6 +89,7 @@ export function getVisitRooms(): VisitRoom[] {
       spanLabel: spanLabel(span),
       spanPhrase: spanPhrase(span),
       summary: kindSummary(exhibits),
+      quote: room.quote,
       works: exhibits.map(toVisitWork),
     }
   })

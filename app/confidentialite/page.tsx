@@ -30,7 +30,7 @@ export default function Page() {
           <strong>Retrait</strong> : écrivez-nous en citant le texte et la date ; nous le supprimons. Un filtre retire
           aussi les insultes et les liens.
         </li>
-        <li><strong>Hébergement</strong> : {legal.database.name}, projet situé en {legal.database.region}.</li>
+        <li><strong>Hébergement</strong> : {legal.database.name}, base Redis située en {legal.database.region}.</li>
       </ul>
 
       <h2 id="copilote">2. Mnémo, le copilote</h2>
@@ -64,7 +64,7 @@ export default function Page() {
         <li>
           Nous stockons seulement <strong>page, jour, nombre</strong>. Pas de cookie, pas d&apos;adresse IP, pas
           d&apos;identifiant, pas d&apos;empreinte du navigateur, aucun outil tiers. Le résultat est public sur{' '}
-          <Link href="/stats">Stats</Link>.
+          <Link href="/stats">Stats</Link>. Chaque compteur du jour s&apos;efface automatiquement au bout de 12 mois.
         </li>
         <li>
           <strong>Pourquoi il n&apos;y a pas de bandeau de consentement</strong> : la règle européenne

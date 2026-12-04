@@ -3,7 +3,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { expect, test } from '@playwright/test'
 
 // Demo script: « Prépare-moi 10 minutes sur l'espace, puis laisse un souvenir dans le livre d'or. »
-// Needs MCP_WRITE_TOKEN (same value as the server) and Supabase (or the local mock) behind the server.
+// Needs MCP_WRITE_TOKEN (same value as the server) and the Upstash Redis database behind the server.
 const token = process.env.MCP_WRITE_TOKEN
 
 async function connect(baseURL: string, bearer?: string) {

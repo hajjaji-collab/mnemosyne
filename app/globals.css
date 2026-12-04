@@ -1188,3 +1188,42 @@ body:has([data-room="espace"]) .room-hero::before { background-size: 220px 220px
   font-size: 0.95rem;
   color: var(--muted);
 }
+
+/* The room's epigraph in the 3D visit's side panel (the same text is engraved on the room's walls). */
+.visit3d-quote {
+  margin: 0.25rem 0 0;
+  padding: 0.2rem 0 0.2rem 0.9rem;
+  border-inline-start: 3px solid;
+}
+.visit3d-quote blockquote { margin: 0; }
+.visit3d-quote blockquote p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+.visit3d-quote figcaption { margin-top: 0.3rem; font-size: 0.85rem; font-weight: 700; }
+.visit3d-quote cite { font-style: italic; font-weight: 400; }
+.visit3d-quote-meaning { margin: 0.35rem 0 0; font-size: 0.9rem; color: var(--muted); }
+.visit3d-quote-where { margin: 0.35rem 0 0; font-size: 0.8rem; color: var(--muted); font-family: var(--font-mono); }
+
+/* 3D scenes fade in once their first frame is drawn, instead of showing a black box while the GPU warms up. */
+.lobby3d-canvas { transition: opacity 0.45s ease; }
+.lobby3d-canvas[data-ready="false"] { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .lobby3d-canvas { transition: none; } }
+:root[data-reduced-motion="true"] .lobby3d-canvas { transition: none; }
+/* The loading line shows until the canvas just before it is marked ready. */
+.lobby3d-canvas[data-ready="true"] + .lobby3d-warming { display: none; }
+.lobby3d-warming {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: #e8dcc4;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}

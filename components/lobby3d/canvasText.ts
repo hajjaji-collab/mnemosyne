@@ -12,19 +12,25 @@ export function monoFont(): string {
   return v ? `${v}, "Courier New", monospace` : '"Courier New", monospace'
 }
 
+/** Labels are drawn at twice their nominal size, so text stays sharp when the visitor walks up to it. */
+const SCALE = 2
+
 /**
  * A canvas texture drawn now and redrawn once the web fonts are ready,
- * so labels never stay in the fallback font.
+ * so labels never stay in the fallback font. `draw` works in nominal units (width × height);
+ * the canvas itself is SCALE times larger.
  */
 export function textTexture(width: number, height: number, draw: (g: CanvasRenderingContext2D) => void): CanvasTexture {
   const c = document.createElement('canvas')
-  c.width = width
-  c.height = height
+  c.width = width * SCALE
+  c.height = height * SCALE
   const g = c.getContext('2d')!
   const t = new CanvasTexture(c)
   t.colorSpace = SRGBColorSpace
-  t.anisotropy = 4
+  // three.js clamps this to what the GPU supports: text seen at an angle stays crisp instead of smeared.
+  t.anisotropy = 16
   const paint = () => {
+    g.setTransform(SCALE, 0, 0, SCALE, 0, 0)
     g.clearRect(0, 0, width, height)
     draw(g)
     t.needsUpdate = true

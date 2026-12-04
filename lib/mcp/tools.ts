@@ -1,5 +1,5 @@
 // MCP tools as plain functions over lib/, so they are easy to test. The route only registers them.
-import { DbUnavailable } from '../db/supabase'
+import { DbUnavailable } from '../db/redis'
 import { addMemory, checkMemory, listMemories } from '../db/memories'
 import { getEphemeral, getExhibit, getRoom, type Exhibit, type ExhibitKind, type RoomId } from '../museum/catalogue'
 import { planVisit } from '../museum/planVisit'

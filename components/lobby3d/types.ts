@@ -137,6 +137,9 @@ export type GalleryWork = {
   falc?: string
 }
 
+/** A room's epigraph (from rooms.yml), engraved on its side walls. */
+export type RoomQuote = { text: string; author: string; source: string; meaning: string }
+
 export type GalleryRoom = {
   id: string
   name: string
@@ -145,6 +148,7 @@ export type GalleryRoom = {
   colour: string
   /** Years the room covers, lettered on its back wall next to the room number: "2012 – 2044". */
   span?: string
+  quote?: RoomQuote
 }
 
 export const GALLERY = { W: 14, D: 10, H: 4.6 } as const
