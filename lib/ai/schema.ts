@@ -44,6 +44,8 @@ export type CopilotResponse = {
   aiCalls: 0 | 1
   /** True when the answer came from the one-hour cache. */
   cached?: boolean
+  /** Why the AI call failed, as a short non-secret code (e.g. "http-401", "timeout"), shown for diagnosis. */
+  fallbackReason?: string
 }
 
 export const MAX_ANSWER = 1200
