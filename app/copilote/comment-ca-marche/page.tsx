@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { aiDescription } from '@/lib/ai/copilot'
 import { EXAMPLE_QUERIES } from '@/lib/ai/examples'
+import { legal } from '@/lib/legal'
 
 export const metadata = { title: 'Comment marche notre copilote ?' }
 
@@ -45,9 +46,8 @@ export default function Page() {
       <h2 id="modele">Le modèle utilisé</h2>
       <Provider />
       <p>
-        Le copilote appelle un modèle de langage léger via une API compatible OpenAI, sur une offre gratuite. Le
-        fournisseur recommandé par l&apos;équipe est Mistral AI (entreprise française, données traitées dans
-        l&apos;Union européenne).
+        Le copilote appelle un modèle de langage léger via une API compatible OpenAI, sur l&apos;offre gratuite de{' '}
+        {legal.ai.provider}. Votre question est traitée {legal.ai.location}. {legal.ai.retention}.
       </p>
       <p>
         Le modèle ne reçoit qu&apos;un index court de la collection (une ligne par souvenir) et les 8 souvenirs les

@@ -36,7 +36,7 @@ Le registre complet est dans `docs/conformite/REGISTRE.md`. Résumé :
 
 **Livre d'or** (`lib/db/memories.ts`) : validation stricte (3–280 caractères, pseudonyme ≤ 40, champs inconnus refusés), filtre de mots FR/EN et refus des liens. Le texte est affiché comme du texte, jamais comme du HTML. Les souvenirs sont publics, ce que le formulaire annonce. Suppression sur simple demande ; colonne `hidden` pour la modération.
 
-**Copilote** (`lib/ai/`) : n'est envoyé au fournisseur que la question, la durée et les salles, **sans IP ni identifiant**. Fournisseur recommandé : Mistral AI (France, traitement dans l'UE), pour éviter tout transfert hors UE. Si l'équipe branche un autre fournisseur (Groq, Gemini : États-Unis), la page `/confidentialite` mentionne le transfert et `/copilote/comment-ca-marche` affiche le fournisseur en service. Sans fournisseur ou en cas de panne, le « mode sans IA » répond sans rien envoyer à l'extérieur. Une demande de clé, de mot de passe ou de consignes est refusée par le serveur avant tout appel (`lib/ai/guard.ts`) : rien n'est alors envoyé.
+**Copilote** (`lib/ai/`) : n'est envoyé au fournisseur que la question, la durée et les salles, **sans IP ni identifiant**. Fournisseur en service : **Groq** (Groq LLC, États-Unis), offre gratuite sans carte bancaire. C'est un **transfert hors UE** (serveurs Google Cloud aux États-Unis, clauses contractuelles types) : `/confidentialite` le dit, et `/copilote/comment-ca-marche` affiche le fournisseur et le modèle en service. Groq indique ne pas conserver les requêtes par défaut, sauf journalisation jusqu'à 30 jours en cas de panne ou d'abus présumé ; l'équipe peut activer la « Zero Data Retention » dans les réglages Data Controls de Groq. Mistral AI (UE) reste possible en changeant trois variables. Sans fournisseur ou en cas de panne, le « mode sans IA » répond sans rien envoyer à l'extérieur. Une demande de clé, de mot de passe ou de consignes est refusée par le serveur avant tout appel (`lib/ai/guard.ts`) : rien n'est alors envoyé.
 
 **Limitation des abus** (`lib/ratelimit.ts`) : l'IP n'est utilisée que hachée (SHA-256 tronqué), en mémoire vive, et oubliée après une minute sans requête. Jamais écrite sur disque.
 
@@ -48,7 +48,7 @@ Le registre complet est dans `docs/conformite/REGISTRE.md`. Résumé :
 |---|---|---|
 | Vercel Inc. | Hébergement du site, journaux techniques | États-Unis (Data Privacy Framework) |
 | Upstash, Inc. | Base de données Redis (livre d'or, compteur) | Base créée en région UE |
-| Fournisseur d'IA | Réponses du copilote | UE si Mistral AI |
+| Groq LLC | Réponses du copilote (modèle `llama-3.1-8b-instant`) | États-Unis (transfert hors UE, clauses contractuelles types) |
 
 ## 5. LCEN et droits des personnes
 

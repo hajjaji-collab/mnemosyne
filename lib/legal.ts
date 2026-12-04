@@ -18,8 +18,13 @@ export const legal = {
     site: 'https://upstash.com',
     region: 'Union européenne (région choisie à la création de la base, par exemple Francfort)',
   },
+  // The AI provider in service (set on Vercel: AI_BASE_URL, AI_MODEL, AI_API_KEY). Facts from Groq's own
+  // pages (console.groq.com/docs/your-data, groq.com/privacy-policy), read on 4 December 2026.
   ai: {
-    recommended: 'Mistral AI, 15 rue des Halles, 75001 Paris, France (données traitées dans l’Union européenne)',
+    provider: 'Groq LLC, P.O. Box 1778, Mountain View, CA 94042, États-Unis',
+    location: 'aux États-Unis (serveurs Google Cloud situés aux États-Unis) : c’est un transfert hors de l’Union européenne, encadré par les clauses contractuelles types',
+    retention:
+      'Groq indique ne pas conserver par défaut les requêtes envoyées à ses modèles ; elles peuvent être journalisées jusqu’à 30 jours, seulement pour corriger une panne ou enquêter sur un abus présumé',
   },
   guestbookRetention: 'jusqu’à la fermeture du musée, et au plus 12 mois : chaque souvenir s’efface automatiquement de la base 12 mois après son dépôt',
 } as const

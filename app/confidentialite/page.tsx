@@ -41,10 +41,8 @@ export default function Page() {
           choisies. Aucune adresse IP, aucun cookie, aucun identifiant.
         </li>
         <li>
-          <strong>Fournisseur</strong> : une API d&apos;IA sur offre gratuite. Fournisseur recommandé par l&apos;équipe :{' '}
-          {legal.ai.recommended}. Si un fournisseur situé hors de l&apos;Union européenne est utilisé, votre question
-          y est transférée ; ses conditions (lieu de traitement, réutilisation éventuelle des questions pour entraîner
-          ses modèles) s&apos;appliquent. Le fournisseur et le modèle en service sont indiqués sur{' '}
+          <strong>Fournisseur</strong> : {legal.ai.provider}, sur son offre gratuite. Votre question est traitée{' '}
+          {legal.ai.location}. {legal.ai.retention}. Le modèle en service est indiqué sur{' '}
           <Link href="/copilote/comment-ca-marche">Comment ça marche</Link>.
         </li>
         <li>
