@@ -62,18 +62,22 @@ export function Door({ door, number, position, yaw, active, faded, flicker, onHo
     document.body.style.cursor = ''
   }
 
-  // The room's numeral and name lettered in gold above the door.
+  // The room's numeral, name and years lettered in gold above the door.
   const label = useMemo(
     () =>
-      textTexture(512, 160, (g) => {
+      textTexture(512, 200, (g) => {
         g.textAlign = 'center'
         g.fillStyle = faded ? '#b3a27e' : '#f0c06a'
         g.font = `500 30px ${monoFont()}`
-        g.fillText(hidden ? 'SALLE 7' : `SALLE ${ROMAN[number - 1] ?? number}`, 256, 40)
+        g.fillText(hidden ? 'SALLE 7' : `SALLE ${ROMAN[number - 1] ?? number}`, 256, 38)
         g.font = `72px ${displayFont()}`
-        g.fillText(hidden ? '' : door.name.toUpperCase(), 256, 112, 490)
+        g.fillText(hidden ? '' : door.name.toUpperCase(), 256, 110, 490)
+        if (!hidden && door.span) {
+          g.font = `500 34px ${monoFont()}`
+          g.fillText(door.span, 256, 172)
+        }
       }),
-    [door.name, number, hidden, faded],
+    [door.name, door.span, number, hidden, faded],
   )
   useEffect(() => () => label.dispose(), [label])
 
@@ -117,8 +121,8 @@ export function Door({ door, number, position, yaw, active, faded, flicker, onHo
       </mesh>
       {/* Lettering above the door */}
       {!hidden && (
-        <mesh position={[0, h + arch + 0.78, 0.13]}>
-          <planeGeometry args={[3.8, 1.19]} />
+        <mesh position={[0, h + arch + 0.95, 0.13]}>
+          <planeGeometry args={[3.8, 1.48]} />
           <meshBasicMaterial map={label} transparent depthWrite={false} toneMapped={false} />
         </mesh>
       )}

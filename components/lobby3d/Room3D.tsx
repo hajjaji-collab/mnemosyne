@@ -2,7 +2,7 @@
 
 import { Canvas } from '@react-three/fiber'
 import { useRouter } from 'next/navigation'
-import { Component, useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Component, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { DOOR_FADED, readRoomIntegrity } from '@/lib/museum/integrity'
 import { flags } from '@/lib/flags'
 import { FrameNav } from './FrameNav'
@@ -23,16 +23,30 @@ class GalleryBoundary extends Component<{ onFail: () => void; children: ReactNod
   }
 }
 
-type Props = { room: GalleryRoom; works: GalleryWork[]; reduced: boolean; stable: boolean; onFail: () => void }
+type Props = {
+  room: GalleryRoom
+  works: GalleryWork[]
+  reduced: boolean
+  stable: boolean
+  onFail: () => void
+  /** 3D visit only: called instead of opening the exhibit page, so the visit can show a detail card. */
+  onPick?: (i: number) => void
+  /** 3D visit only: makes the entrance doorway a lit "SORTIE" that calls this. */
+  onExit?: () => void
+  /** Text of the hint over the canvas. */
+  hint?: string
+  /** Where the camera looks first. Defaults to the first work; the visit faces the back wall and its dated title. */
+  startYaw?: number
+}
 
-export default function Room3D({ room, works, reduced, stable, onFail }: Props) {
+export default function Room3D({ room, works, reduced, stable, onFail, onPick, onExit, hint, startYaw }: Props) {
   const router = useRouter()
   const yaws = useMemo(() => works.map((_, i) => yawTo(framePlacement(i, works.length).position)), [works])
   const [active, setActive] = useState(0)
   // The camera starts facing the first work.
   const [rig] = useState(() => {
     const r = new CameraRig()
-    r.lookAt(yaws[0] ?? 0, true)
+    r.lookAt(startYaw ?? yaws[0] ?? 0, true)
     return r
   })
 
@@ -53,6 +67,11 @@ export default function Room3D({ room, works, reduced, stable, onFail }: Props) 
 
   const go = useCallback(
     (i: number) => {
+      if (onPick) {
+        focusWork(i)
+        onPick(i)
+        return
+      }
       const href = works[i].href
       if (reduced) {
         router.push(href)
@@ -62,8 +81,17 @@ export default function Room3D({ room, works, reduced, stable, onFail }: Props) 
       rig.startFly(i, performance.now())
       setTimeout(() => router.push(href), FLY_MS)
     },
-    [works, reduced, router, focusWork, rig],
+    [works, reduced, router, focusWork, rig, onPick],
   )
+
+  // False from the moment this view starts unmounting (layout cleanup runs before the canvas releases WebGL).
+  const alive = useRef(true)
+  useLayoutEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+    }
+  }, [])
 
   const drag = useRef<{ x: number } | null>(null)
   const dragged = useRef(false)
@@ -99,7 +127,9 @@ export default function Room3D({ room, works, reduced, stable, onFail }: Props) 
               camera={{ position: GALLERY_EYE, fov: 68, near: 0.1, far: 40 }}
               onCreated={({ gl, camera }) => {
                 camera.rotation.order = 'YXZ'
-                gl.domElement.addEventListener('webglcontextlost', onFail, { once: true })
+                // Unmounting releases the context on purpose (leaving the hall for a room, and back):
+                // only a loss while this view is still on screen is a real failure.
+                gl.domElement.addEventListener('webglcontextlost', () => alive.current && onFail(), { once: true })
               }}
             >
               <RoomScene
@@ -114,15 +144,31 @@ export default function Room3D({ room, works, reduced, stable, onFail }: Props) 
                 onSelect={(i) => {
                   if (!dragged.current && document.documentElement.dataset.hunt !== 'true') go(i)
                 }}
+                onExit={
+                  onExit
+                    ? () => {
+                        if (!dragged.current) onExit()
+                      }
+                    : undefined
+                }
               />
             </Canvas>
           </div>
         </GalleryBoundary>
         <p className="lobby3d-hint" aria-hidden="true">
-          Glissez pour regarder · flèches ← → pour changer d’œuvre
+          {hint ?? 'Glissez pour regarder · flèches ← → pour changer d’œuvre'}
         </p>
       </div>
-      <FrameNav roomName={room.name} works={works} active={active} faded={faded} reduced={reduced} onFocusWork={focusWork} onOpen={go} />
+      <FrameNav
+        roomName={room.name}
+        works={works}
+        active={active}
+        faded={faded}
+        // In the visit, a click always goes through go() (to show the detail card), even with reduced motion.
+        reduced={reduced && !onPick}
+        onFocusWork={focusWork}
+        onOpen={go}
+      />
     </div>
   )
 }

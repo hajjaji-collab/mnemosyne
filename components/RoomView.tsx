@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { flags } from '@/lib/flags'
 import { hasImage, type Exhibit, type ExhibitKind, type RoomInfo } from '@/lib/museum/catalogue'
+import { spanLabel, yearSpan } from '@/lib/museum/visit'
 import { RoomSwitch } from './lobby3d/RoomSwitch'
 import { RoomTimeline } from './RoomTimeline'
 import { ExhibitCard } from './ExhibitCard'
@@ -50,7 +51,7 @@ export function RoomView({ room, exhibits, kind, otherRooms }: Props) {
       {flags.immersive && (
         // Plain props built on the server (rule 4): the 3D code never reads files.
         <RoomSwitch
-          room={{ id: room.id, name: room.name, numeral: room.numeral, vibe: room.vibe, colour: room.colour }}
+          room={{ id: room.id, name: room.name, numeral: room.numeral, vibe: room.vibe, colour: room.colour, span: spanLabel(yearSpan(exhibits)) }}
           works={exhibits.map((e) => ({
             slug: e.slug,
             title: e.title,

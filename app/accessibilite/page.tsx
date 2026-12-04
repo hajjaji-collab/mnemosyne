@@ -28,6 +28,10 @@ export default function Page() {
         <li>Un bouton « Écouter » lit les souvenirs à voix haute, avec la synthèse vocale de votre navigateur.</li>
         <li>Le site fonctionne sans JavaScript, à 200 % de zoom et sur un écran de 360 pixels de large.</li>
         <li>Le texte ne s&apos;efface jamais : seules les images « oublient ».</li>
+        <li>
+          La visite 3D est un ajout : tout ce qu&apos;elle montre existe aussi en HTML (listes de portes et d&apos;œuvres,
+          titres, fiches), se parcourt au clavier (Tab, flèches, Entrée, Échap) et reste disponible en liste.
+        </li>
       </ul>
 
       <h2 id="reglages">Réglages d&apos;affichage</h2>
@@ -59,6 +63,10 @@ export default function Page() {
       <h2>Limites connues</h2>
       <ul className="list-disc pl-6">
         <li>La lecture à voix haute dépend des voix installées sur votre appareil ; elle peut être absente.</li>
+        <li>
+          La vue 3D elle-même demande un ordinateur (écran d&apos;au moins 1 024 pixels, souris ou pavé tactile, WebGL).
+          Ailleurs, le même parcours est proposé en liste.
+        </li>
         <li>Les tests avec lecteur d&apos;écran ont été courts et faits sur un seul couple navigateur et lecteur.</li>
         <li>
           Le jeu « Signaler une anomalie » demande JavaScript. Certaines anomalies sont du texte simple : au clavier

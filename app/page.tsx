@@ -6,6 +6,7 @@ import { RoomPortal } from '@/components/RoomPortal'
 import type { LobbyDoor } from '@/components/lobby3d/types'
 import { flags } from '@/lib/flags'
 import { anomalyAt, getExhibits, getRoomCounts, getRooms } from '@/lib/museum/catalogue'
+import { spanLabel, spanPhrase, yearSpan } from '@/lib/museum/visit'
 
 export default function Hall() {
   const rooms = getRooms()
@@ -17,16 +18,22 @@ export default function Hall() {
   const door = salle7?.href ? { id: salle7.id, label: salle7.label ?? 'Porte', href: salle7.href } : undefined
 
   // Plain props for the 3D lobby: six room doors, then the hidden one from the anomaly registry.
-  const lobbyDoors: LobbyDoor[] = rooms.map((room) => ({
-    id: room.id,
-    name: room.name,
-    tagline: room.tagline,
-    colour: room.colour,
-    href: `/salles/${room.id}`,
-    count: counts[room.id] ?? 0,
-    slugs: getExhibits({ room: room.id }).map((e) => e.slug),
-    kind: 'room',
-  }))
+  const lobbyDoors: LobbyDoor[] = rooms.map((room) => {
+    const roomExhibits = getExhibits({ room: room.id })
+    const span = yearSpan(roomExhibits)
+    return {
+      id: room.id,
+      name: room.name,
+      tagline: room.tagline,
+      colour: room.colour,
+      href: `/salles/${room.id}`,
+      count: counts[room.id] ?? 0,
+      slugs: roomExhibits.map((e) => e.slug),
+      kind: 'room',
+      span: spanLabel(span),
+      spanPhrase: spanPhrase(span),
+    }
+  })
   if (door && flags.anomalies) {
     lobbyDoors.push({ id: door.id, name: door.label, tagline: '', colour: '#8a8f9e', href: door.href, count: 0, slugs: [], kind: 'hidden' })
   }
@@ -127,7 +134,18 @@ export default function Hall() {
         <h2 id="titre-entrees" className="sr-only">
           Autres façons de visiter
         </h2>
-        <ul className="grid gap-6 md:grid-cols-3">
+        <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+          <li className="card panel relative grid gap-2 p-6">
+            <p className="numeral m-0 text-4xl text-brass" aria-hidden="true">
+              ◈
+            </p>
+            <h3 className="text-2xl">
+              <Link href="/visite-3d" className="card-link">
+                La visite en 3D
+              </Link>
+            </h3>
+            <p className="m-0 text-muted">Poussez les portes et marchez de salle en salle, œuvre par œuvre.</p>
+          </li>
           <li className="card panel relative grid gap-2 p-6">
             <p className="numeral m-0 text-4xl text-brass" aria-hidden="true">
               ⧗

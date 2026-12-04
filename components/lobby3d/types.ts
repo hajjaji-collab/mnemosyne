@@ -12,6 +12,10 @@ export type LobbyDoor = {
   slugs: string[]
   /** 'room' doors sit in the middle of a wall; the 'hidden' one hides in a corner. */
   kind: 'room' | 'hidden'
+  /** Years the room covers, lettered under its name: "2012 – 2044". Empty for the hidden door. */
+  span?: string
+  /** The same span as a phrase for screen readers: "de 2012 à 2044". */
+  spanPhrase?: string
 }
 
 /** Shortest signed angle from a to b, in radians. */
@@ -76,9 +80,20 @@ export type GalleryWork = {
   href: string
   /** Image path, or null while the image is being restored. */
   image: string | null
+  /** Shown in the 3D visit's detail card. */
+  kind?: 'fait' | 'futur'
+  falc?: string
 }
 
-export type GalleryRoom = { id: string; name: string; numeral: string; vibe: string; colour: string }
+export type GalleryRoom = {
+  id: string
+  name: string
+  numeral: string
+  vibe: string
+  colour: string
+  /** Years the room covers, lettered on its back wall next to the room number: "2012 – 2044". */
+  span?: string
+}
 
 export const GALLERY = { W: 14, D: 10, H: 4.6 } as const
 export const GALLERY_EYE: [number, number, number] = [0, 1.65, 2.2]
