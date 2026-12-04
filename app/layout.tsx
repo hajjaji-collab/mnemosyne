@@ -1,13 +1,17 @@
 import type { Metadata } from 'next'
 import { Atkinson_Hyperlegible, IBM_Plex_Mono, Instrument_Serif, Source_Sans_3 } from 'next/font/google'
 import Link from 'next/link'
+import { Suspense } from 'react'
 import { A11yPanel } from '@/components/A11yPanel'
 import { AnomalyHunt } from '@/components/anomalies/AnomalyHunt'
 import { FooterClock } from '@/components/anomalies/FooterClock'
 import { HitBeacon } from '@/components/HitBeacon'
+import { HallwayHost } from '@/components/lobby3d/HallwayHost'
+import { YouAreHere } from '@/components/location/YouAreHere'
 import { Mnemo } from '@/components/mascot/Mnemo'
 import { flags } from '@/lib/flags'
 import { anomalyAt, getActiveAnomalies, getExhibits, getRooms } from '@/lib/museum/catalogue'
+import { getLocationContext } from '@/lib/museum/locationContext'
 import { PREFS_INLINE_SCRIPT } from '@/lib/prefs'
 import { siteUrl } from '@/lib/site'
 import './globals.css'
@@ -74,6 +78,8 @@ const footerLinks = [
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   const anomalyCount = getActiveAnomalies().length
   const clockAnomaly = anomalyAt('footer-clock')?.id
+  // "Vous êtes ici" and the 3D hallway: plain data built on the server (rule 4).
+  const location = getLocationContext()
   // Plain props for the mascot: it never reads content itself.
   const mascotRooms = Object.fromEntries(getRooms().map((r) => [r.id, { name: r.name, tagline: r.tagline }]))
   const mascotTitles = Object.fromEntries(getExhibits().map((e) => [e.slug, e.title]))
@@ -114,6 +120,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
               <A11yPanel />
             </div>
           </div>
+          <div className="where-bar">
+            <div className="mx-auto max-w-6xl px-4 py-1">
+              <YouAreHere ctx={location} />
+            </div>
+          </div>
           <hr className="holo-line" />
         </header>
 
@@ -145,6 +156,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         </footer>
 
         <HitBeacon />
+        {flags.hallway && flags.immersive && (
+          <Suspense fallback={null}>
+            <HallwayHost ctx={location} />
+          </Suspense>
+        )}
         {flags.mascot && (
           <Mnemo rooms={mascotRooms} titles={mascotTitles} reflectionAnomaly={anomalyAt('mascot')?.id} />
         )}
