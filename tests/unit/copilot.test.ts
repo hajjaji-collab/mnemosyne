@@ -83,7 +83,7 @@ describe('no-AI mode', () => {
   })
   it('counts a failed call', async () => {
     const bad = vi.fn(async () => new Response('', { status: 500 })) as unknown as typeof fetch
-    expect(await askCopilot({ question: 'espace' }, { config, fetchImpl: bad })).toMatchObject({ mode: 'sans-ia', aiCalls: 1 })
+    expect(await askCopilot({ question: 'espace' }, { config, fetchImpl: bad })).toMatchObject({ mode: 'sans-ia', aiCalls: 1, fallbackReason: 'http-500' })
   })
   it('only lists catalogue exhibits', () => {
     const slugs = new Set(getExhibits().map((e) => e.slug))
