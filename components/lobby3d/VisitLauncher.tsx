@@ -51,10 +51,35 @@ export function VisitLauncher({ rooms, hiddenDoor }: Props) {
   if (capable === null) return null
   if (!can3d) {
     return (
-      <p className="visit3d-note">
-        La visite 3D a besoin d&apos;un navigateur qui gère WebGL (l&apos;accélération graphique semble coupée ici). Sur cet appareil, suivez le parcours en liste ci-dessous : il contient les mêmes
-        salles et les mêmes œuvres.
-      </p>
+      <div className="visit3d-note grid gap-2">
+        <p className="m-0">
+          La visite 3D a besoin de WebGL, et l&apos;accélération graphique semble coupée dans ce navigateur. Pour
+          l&apos;activer :
+        </p>
+        <ul className="m-0 grid gap-1 pl-5">
+          <li>
+            <strong>Chrome</strong> : Paramètres → Système → activez « Utiliser l&apos;accélération graphique si
+            disponible », puis cliquez sur « Relancer ».
+          </li>
+          <li>
+            <strong>Edge</strong> : Paramètres → Système et performance → activez « Utiliser l&apos;accélération
+            graphique si disponible », puis redémarrez Edge.
+          </li>
+          <li>
+            <strong>Firefox</strong> : Paramètres → Général → Performances → décochez « Utiliser les paramètres de
+            performance recommandés », cochez « Utiliser l&apos;accélération graphique si disponible », puis
+            redémarrez Firefox.
+          </li>
+          <li>
+            <strong>Safari</strong> : WebGL est activé par défaut ; mettez macOS et Safari à jour si la 3D ne
+            s&apos;affiche pas.
+          </li>
+        </ul>
+        <p className="m-0">
+          Ensuite, rechargez cette page. En attendant, le parcours en liste ci-dessous contient les mêmes salles et les
+          mêmes œuvres.
+        </p>
+      </div>
     )
   }
 
