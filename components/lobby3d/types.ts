@@ -38,12 +38,20 @@ export function doorYaw(door: LobbyDoor, roomIndex: number): number {
 /**
  * Camera state shared by the HTML overlay and the scene. It changes every frame, so it lives
  * outside React state (no re-render); everything goes through methods.
+ * The camera turns (yaw), looks up and down a little (pitch, clamped) and, in first-person mode,
+ * walks: x and z are its offset from the starting eye position, in metres.
  */
 export class CameraRig {
   private yaw = 0
   private targetYaw = 0
+  private pitch = 0
   private drift = 0
-  private fly: { index: number; start: number } | null = null
+  private fly: { index: number; start: number; fromX: number; fromZ: number } | null = null
+  x = 0
+  z = 0
+
+  /** @param pitchLimit how far the visitor may look up or down, in radians. */
+  constructor(private readonly pitchLimit = (10 * Math.PI) / 180) {}
 
   lookAt(yaw: number, immediate: boolean): void {
     this.targetYaw = yaw
@@ -55,20 +63,64 @@ export class CameraRig {
     this.targetYaw += radians
     if (immediate) this.yaw = this.targetYaw
   }
+  /** Mouse look (first-person mode): follows the mouse at once, no easing. */
+  lookBy(dx: number, dy: number): void {
+    if (this.fly) return
+    this.yaw -= dx * MOUSE_SPEED
+    this.targetYaw = this.yaw
+    this.pitch = Math.max(-this.pitchLimit, Math.min(this.pitchLimit, this.pitch - dy * MOUSE_SPEED))
+  }
+  /** Walks in the direction the camera faces: forward and strafe are -1, 0 or 1. */
+  walk(forward: number, strafe: number, delta: number): void {
+    if (this.fly || (!forward && !strafe)) return
+    const len = Math.hypot(forward, strafe)
+    const step = (WALK_SPEED * Math.min(delta, 0.1)) / len
+    const sin = Math.sin(this.yaw)
+    const cos = Math.cos(this.yaw)
+    this.x += (-sin * forward + cos * strafe) * step
+    this.z += (-cos * forward - sin * strafe) * step
+  }
+  /** Puts the walker back somewhere (used by the scenes to keep it inside the room). */
+  place(x: number, z: number): void {
+    this.x = x
+    this.z = z
+  }
   setDrift(radians: number): void {
     this.drift = radians
   }
   startFly(index: number, now: number): void {
-    this.fly = { index, start: now }
+    this.fly = { index, start: now, fromX: this.x, fromZ: this.z }
   }
-  /** Advances one frame and returns the camera yaw (with drift) and fly progress (0–1, or null). */
-  step(delta: number, motion: boolean, now: number): { yaw: number; flyIndex: number | null; flyT: number } {
+  /** True while the camera flies toward a door or a work: walking and clicks wait. */
+  get flying(): boolean {
+    return this.fly !== null
+  }
+  /** Advances one frame and returns the camera angles (with drift), position offset and fly progress (0–1, or null). */
+  step(
+    delta: number,
+    motion: boolean,
+    now: number,
+  ): { yaw: number; pitch: number; x: number; z: number; flyIndex: number | null; flyT: number; fromX: number; fromZ: number } {
     const d = angleDelta(this.yaw, this.targetYaw)
     this.yaw = motion ? this.yaw + d * Math.min(1, delta * 6) : this.targetYaw
     const flyT = this.fly ? Math.min(1, (now - this.fly.start) / FLY_MS) : 0
-    return { yaw: this.yaw + (motion ? this.drift : 0), flyIndex: this.fly?.index ?? null, flyT }
+    return {
+      yaw: this.yaw + (motion ? this.drift : 0),
+      pitch: this.pitch,
+      x: this.x,
+      z: this.z,
+      flyIndex: this.fly?.index ?? null,
+      flyT,
+      fromX: this.fly?.fromX ?? this.x,
+      fromZ: this.fly?.fromZ ?? this.z,
+    }
   }
 }
+
+/** Radians per pixel of mouse movement in first-person mode. */
+const MOUSE_SPEED = 0.0022
+/** Walking speed in first-person mode, metres per second. */
+const WALK_SPEED = 3.2
 
 // ---- Room galleries ----
 

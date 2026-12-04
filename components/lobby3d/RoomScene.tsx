@@ -2,9 +2,10 @@
 
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useMemo } from 'react'
-import { Vector3 } from 'three'
+import { useEffect, useMemo, useRef } from 'react'
+import { Vector3, type Group } from 'three'
 import { displayFont, monoFont, textTexture } from './canvasText'
+import { aimAt, type FirstPerson } from './firstPerson'
 import { GalleryFrame } from './GalleryFrame'
 import { roomTheme, type Decor, type RoomTheme } from './roomThemes'
 import { Agora } from './rooms/Agora'
@@ -13,6 +14,7 @@ import { Merveilles } from './rooms/Merveilles'
 import { Observatoire } from './rooms/Observatoire'
 import type { DecorProps } from './rooms/parts'
 import { Serre } from './rooms/Serre'
+import { Stanchions } from './rooms/Stanchions'
 import { Vents } from './rooms/Vents'
 import { damaskTexture, floorTexture } from './textures'
 import { framePlacement, GALLERY, GALLERY_EYE, type CameraRig, type GalleryRoom, type GalleryWork } from './types'
@@ -29,7 +31,18 @@ type Props = {
   onSelect: (i: number) => void
   /** 3D visit only: clicking the entrance doorway (behind the visitor) goes back to the hall. */
   onExit?: () => void
+  /** First-person mode (3D visit): walking, crosshair aim, walking out through the exit. */
+  fp?: FirstPerson
+  /** Called when the visitor walks out through the entrance (first person). */
+  onWalkOut?: () => void
+  /** Called when the crosshair moves to another work (its index), the exit (EXIT_TARGET) or nothing (null). */
+  onAim?: (i: number | null) => void
 }
+
+/** The crosshair's number for the exit doorway. */
+export const EXIT_TARGET = -1
+/** Where the visitor may walk: behind the velvet ropes (1.1 m from the hung walls), up to the entrance. */
+const BOUNDS = { minX: -GALLERY.W / 2 + 1.35, maxX: GALLERY.W / 2 - 1.35, minZ: -GALLERY.D / 2 + 1.35, maxZ: GALLERY.D / 2 - 0.75 }
 
 const { W, D, H } = GALLERY
 const EYE = new Vector3(...GALLERY_EYE)
@@ -211,21 +224,50 @@ function Shell({ t, onExit }: { t: RoomTheme; onExit?: () => void }) {
 }
 
 /** One room as a gallery: frames along three walls, the room's décor in the middle. */
-export function RoomScene({ room, works, faded, active, rig, motion, stable, onHover, onSelect, onExit }: Props) {
+export function RoomScene({ room, works, faded, active, rig, motion, stable, onHover, onSelect, onExit, fp, onAim, onWalkOut }: Props) {
   const t = roomTheme(room.id)
   const placements = useMemo(() => works.map((_, i) => framePlacement(i, works.length)), [works])
   const flyTarget = useMemo(() => new Vector3(), [])
+  const flyFrom = useMemo(() => new Vector3(), [])
+  const targets = useRef<Group>(null)
+  const aimed = useRef<number | null>(null)
+  const left = useRef(false)
 
   useFrame(({ camera }, delta) => {
-    const { yaw, flyIndex, flyT } = rig.step(delta, motion, performance.now())
-    camera.rotation.set(0, yaw, 0)
+    // First-person walking, kept inside the room. Walking back through the entrance leaves the room.
+    if (fp?.active && !rig.flying) {
+      const { forward, strafe } = fp.axes()
+      fp.turn(rig, delta)
+      rig.walk(forward, strafe, delta)
+      const wx = Math.min(BOUNDS.maxX, Math.max(BOUNDS.minX, EYE.x + rig.x))
+      const wz = Math.min(BOUNDS.maxZ, Math.max(BOUNDS.minZ, EYE.z + rig.z))
+      rig.place(wx - EYE.x, wz - EYE.z)
+      if (onExit && !left.current && wz > BOUNDS.maxZ - 0.05 && Math.abs(wx) < 0.9 && (forward !== 0 || strafe !== 0)) {
+        left.current = true
+        onWalkOut?.()
+      }
+    }
+
+    const { yaw, pitch, x, z, flyIndex, flyT, fromX, fromZ } = rig.step(delta, motion, performance.now())
+    camera.rotation.set(pitch, yaw, 0)
     if (flyIndex !== null) {
+      // Walk up to 2.2 m in front of the chosen frame, from wherever the visitor stands.
+      flyFrom.set(EYE.x + fromX, EYE.y, EYE.z + fromZ)
       const p = placements[flyIndex].position
-      // Stop 2.2 m in front of the frame.
-      const dir = new Vector3(p[0], EYE.y, p[2]).sub(EYE)
+      const dir = new Vector3(p[0], EYE.y, p[2]).sub(flyFrom)
       const len = Math.max(0, dir.length() - 2.2)
-      flyTarget.copy(EYE).add(dir.normalize().multiplyScalar(len))
-      camera.position.lerpVectors(EYE, flyTarget, ease(flyT))
+      flyTarget.copy(flyFrom).add(dir.normalize().multiplyScalar(len))
+      camera.position.lerpVectors(flyFrom, flyTarget, ease(flyT))
+    } else {
+      camera.position.set(EYE.x + x, EYE.y, EYE.z + z)
+    }
+
+    if (fp?.active && onAim) {
+      const i = aimAt(camera, targets.current, 12)
+      if (i !== aimed.current) {
+        aimed.current = i
+        onAim(i)
+      }
     }
   })
 
@@ -242,9 +284,18 @@ export function RoomScene({ room, works, faded, active, rig, motion, stable, onH
       {/* Soft shadows under the furniture, baked once */}
       <ContactShadows frames={1} position={[0, 0.012, 0]} scale={[W, D]} resolution={512} far={3.2} blur={2.6} opacity={0.5} color="#1a120a" />
       <RoomDecor decor={t.decor} motion={motion} colour={room.colour} glow={t.glow} frame={t.frame} />
+      <Stanchions colour={room.colour} />
+      <group ref={targets}>
+      {/* An invisible target over the entrance, so the crosshair can aim at the way out */}
+      {onExit && (
+        <mesh visible={false} position={[0, 1.4, D / 2 - 0.2]} rotation={[0, Math.PI, 0]} userData={{ target: EXIT_TARGET }}>
+          <planeGeometry args={[1.8, 2.8]} />
+          <meshBasicMaterial />
+        </mesh>
+      )}
       {works.map((w, i) => (
+        <group key={w.slug} userData={{ target: i }}>
         <GalleryFrame
-          key={w.slug}
           work={w}
           position={placements[i].position}
           rotationY={placements[i].rotationY}
@@ -257,7 +308,9 @@ export function RoomScene({ room, works, faded, active, rig, motion, stable, onH
           onHover={() => onHover(i)}
           onSelect={() => onSelect(i)}
         />
+        </group>
       ))}
+      </group>
     </>
   )
 }
