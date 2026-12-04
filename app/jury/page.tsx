@@ -30,6 +30,11 @@ export default function Page() {
           bouton « Retour au hall » ou Échap. Au clavier : Tab, flèches ← →, Entrée. Sur téléphone ou sans JavaScript,
           le même parcours s&apos;affiche en liste.
         </li>
+        <li>
+          Sur chaque page, « Vous êtes ici » montre sur un petit plan l&apos;endroit du musée où l&apos;on se trouve. Sur
+          ordinateur, changer de page fait traverser un couloir en 3D (un tour complet sur soi-même, environ une
+          seconde) jusqu&apos;à la porte de la page suivante. Échap pour passer ; réglage « Couloir 3D » pour le couper.
+        </li>
         <li>Expositions permanentes et éphémères : <Link href="/expositions">douze expositions</Link> qui tournent toutes les deux heures, heure de Paris.</li>
         <li>La <Link href="/frise">frise 2006–2046</Link> : les faits réels avant 2026, les souvenirs du futur après.</li>
         <li>
