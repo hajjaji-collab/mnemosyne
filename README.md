@@ -2,7 +2,7 @@
 
 A web museum of humanity's achievements between 2006 and 2046, as remembered by someone who came back from 2046, and whose memories are fading. Nuit de l'Info 2026, subject 1 ("Musée").
 
-- **Jury:** start at [`/jury`](https://<app>.vercel.app/jury) on the live site.
+- **Jury:** start at [`/jury`](https://mnemosyne-hajjejimohamed900-3846s-projects.vercel.app/jury) on the live site.
 - Build rules and slice plan: [`AGENTS.md`](AGENTS.md)
 - Architecture for humans: [`docs/architecture.html`](docs/architecture.html)
 

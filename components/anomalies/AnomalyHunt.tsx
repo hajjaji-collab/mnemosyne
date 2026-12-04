@@ -64,7 +64,14 @@ export function AnomalyHunt({ total }: { total: number }) {
     }
   }, [hunting, total])
 
-  if (!hydrated) return null
+  // Before hydration, keep the button's room (invisible and inert) so the header does not jump when it appears.
+  if (!hydrated)
+    return (
+      <span aria-hidden="true" className="invisible inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 font-bold">
+        <span>🔍</span>
+        Signaler une anomalie
+      </span>
+    )
 
   return (
     <div data-hunt-ui className="flex flex-wrap items-center gap-2">
