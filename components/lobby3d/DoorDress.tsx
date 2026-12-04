@@ -25,7 +25,8 @@ export const DOOR_SHAPES: Record<Decor, DoorShape> = {
 
 type Props = { decor: Decor; colour: string; glow: string; motion: boolean }
 
-const IRON = '#26382a'
+// Painted iron (sage), not bare metal: bare dark metal renders as black lines in this light.
+const IRON = '#5f7d58'
 const BRASS = '#c8913a'
 const STONE = '#ece6da'
 
@@ -64,17 +65,17 @@ function Greenhouse({ colour, glow, motion }: DressProps) {
       {/* Iron glazing bars over the glowing doorway */}
       {[-0.5, 0, 0.5].map((x) => {
         const top = h + Math.sqrt(1 - x * x)
-        return <Box key={x} p={[x, top / 2, 0.15]} s={[0.04, top, 0.04]} c={IRON} metal={0.5} />
+        return <Box key={x} p={[x, top / 2, 0.15]} s={[0.04, top, 0.04]} c={IRON} metal={0.15} rough={0.55} />
       })}
       {[0.9, h].map((y) => (
-        <Box key={y} p={[0, y, 0.15]} s={[2, 0.04, 0.04]} c={IRON} metal={0.5} />
+        <Box key={y} p={[0, y, 0.15]} s={[2, 0.04, 0.04]} c={IRON} metal={0.15} rough={0.55} />
       ))}
       <mesh position={[0, h, 0.16]}>
         <torusGeometry args={[1.05, 0.07, 8, 32, Math.PI]} />
-        <meshStandardMaterial color={IRON} metalness={0.6} roughness={0.4} />
+        <meshStandardMaterial color={IRON} metalness={0.15} roughness={0.55} />
       </mesh>
       {[-1, 1].map((s) => (
-        <Box key={s} p={[s * 1.1, h / 2, 0.16]} s={[0.14, h, 0.16]} c={IRON} metal={0.6} rough={0.4} />
+        <Box key={s} p={[s * 1.1, h / 2, 0.16]} s={[0.14, h, 0.16]} c={IRON} metal={0.15} rough={0.55} />
       ))}
       {/* DNA double helices on both sides, turning slowly */}
       {[-1, 1].map((s) => (

@@ -14,6 +14,7 @@ import { Merveilles } from './rooms/Merveilles'
 import { Observatoire } from './rooms/Observatoire'
 import type { DecorProps } from './rooms/parts'
 import { Serre } from './rooms/Serre'
+import { Inscriptions } from './rooms/Inscriptions'
 import { Stanchions } from './rooms/Stanchions'
 import { Vents } from './rooms/Vents'
 import { damaskTexture, floorTexture } from './textures'
@@ -285,6 +286,7 @@ export function RoomScene({ room, works, faded, active, rig, motion, stable, onH
       <ContactShadows frames={1} position={[0, 0.012, 0]} scale={[W, D]} resolution={512} far={3.2} blur={2.6} opacity={0.5} color="#1a120a" />
       <RoomDecor decor={t.decor} motion={motion} colour={room.colour} glow={t.glow} frame={t.frame} />
       <Stanchions colour={room.colour} />
+      {room.quote && <Inscriptions quote={room.quote} wall={t.wall} ink={t.dado} gold={t.frame} />}
       <group ref={targets}>
       {/* An invisible target over the entrance, so the crosshair can aim at the way out */}
       {onExit && (

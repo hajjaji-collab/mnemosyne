@@ -4,7 +4,7 @@ import { headers } from 'next/headers'
 import { updateTag } from 'next/cache'
 import { flags } from '@/lib/flags'
 import { addMemory, checkMemory } from '@/lib/db/memories'
-import { DbUnavailable } from '@/lib/db/supabase'
+import { DbUnavailable } from '@/lib/db/redis'
 import { clientKey, rateLimit } from '@/lib/ratelimit'
 
 export type PostState = { status: 'idle' | 'ok' | 'error'; message?: string; text?: string; author?: string }
