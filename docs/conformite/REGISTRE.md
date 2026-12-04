@@ -1,6 +1,6 @@
 # Registre des activités de traitement (article 30 RGPD)
 
-Responsable : [Nom de l'équipe], Nuit de l'Info 2026. Contact : [contact@exemple.fr]. Chaque ligne correspond à du code réel (colonne « Code »).
+Responsable : KHAOS, Nuit de l'Info 2026. Contact : hajjejimohamed900@gmail.com. Chaque ligne correspond à du code réel (colonne « Code »).
 
 | Traitement | Finalité | Données | Personnes | Base légale | Destinataires / lieu | Durée | Code |
 |---|---|---|---|---|---|---|---|
