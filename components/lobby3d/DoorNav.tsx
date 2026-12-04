@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useRef, type KeyboardEvent, type MouseEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent, type MouseEvent } from 'react'
 import type { LobbyDoor } from './types'
 
 type Props = {
@@ -11,14 +11,22 @@ type Props = {
   reduced: boolean
   onFocusDoor: (i: number) => void
   onOpen: (i: number) => void
+  /** Puts keyboard focus on the active door when the hall appears (used when coming back from a room). */
+  focusOnMount?: boolean
 }
 
 /**
  * The doors as real HTML links: they carry all the content (the canvas is aria-hidden).
  * Left/right arrows move focus between them (roving tabindex) and turn the camera; Enter opens.
  */
-export function DoorNav({ doors, active, faded, reduced, onFocusDoor, onOpen }: Props) {
+export function DoorNav({ doors, active, faded, reduced, onFocusDoor, onOpen, focusOnMount = false }: Props) {
   const links = useRef<(HTMLAnchorElement | null)[]>([])
+
+  useEffect(() => {
+    if (focusOnMount) links.current[active]?.focus({ preventScroll: true })
+    // Only when the hall first appears, not on every change of door.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const onKeyDown = (e: KeyboardEvent<HTMLAnchorElement>, i: number) => {
     const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
@@ -62,6 +70,7 @@ export function DoorNav({ doors, active, faded, reduced, onFocusDoor, onOpen }: 
               {d.kind === 'room' && (
                 <span className="sr-only">
                   , {d.tagline}, {d.count} {d.count > 1 ? 'souvenirs' : 'souvenir'}
+                  {d.spanPhrase ? `, ${d.spanPhrase}` : ''}
                   {faded[i] ? ', souvenirs qui s’effacent' : ''}
                 </span>
               )}
@@ -78,6 +87,7 @@ export function DoorNav({ doors, active, faded, reduced, onFocusDoor, onOpen }: 
           {door.kind === 'room' && (
             <p className="text-muted">
               {door.count} {door.count > 1 ? 'souvenirs' : 'souvenir'}
+              {door.span ? ` · ${door.span}` : ''}
               {faded[active] ? ' · mémoire qui s’efface' : ''}
             </p>
           )}

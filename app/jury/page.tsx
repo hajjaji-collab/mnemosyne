@@ -24,6 +24,12 @@ export default function Page() {
       <ul className="list-disc pl-6">
         <li>Salles thématiques : le <Link href="/#salles">plan du Hall</Link>, six salles dont le Cabinet des curiosités.</li>
         <li>Visites guidées : <Link href="/visites">trois parcours</Link>, utilisables au clavier et sans JavaScript.</li>
+        <li>
+          <Link href="/visite-3d">Visite 3D</Link> : entrez dans le hall, poussez une porte (les années de la salle sont
+          écrites au-dessus), parcourez les œuvres dans l&apos;ordre du temps, puis ressortez par la porte « Sortie », le
+          bouton « Retour au hall » ou Échap. Au clavier : Tab, flèches ← →, Entrée. Sur téléphone ou sans JavaScript,
+          le même parcours s&apos;affiche en liste.
+        </li>
         <li>Expositions permanentes et éphémères : <Link href="/expositions">douze expositions</Link> qui tournent toutes les deux heures, heure de Paris.</li>
         <li>La <Link href="/frise">frise 2006–2046</Link> : les faits réels avant 2026, les souvenirs du futur après.</li>
         <li>

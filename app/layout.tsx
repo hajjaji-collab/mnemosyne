@@ -56,6 +56,7 @@ const nav = [
   { href: '/salles', label: 'Salles' },
   { href: '/frise', label: 'Frise' },
   { href: '/visites', label: 'Visites' },
+  { href: '/visite-3d', label: 'Visite 3D' },
   { href: '/expositions', label: 'Expositions' },
   { href: '/souvenirs', label: 'Souvenirs' },
   { href: '/copilote', label: 'Copilote' },

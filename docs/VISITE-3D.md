@@ -1,0 +1,81 @@
+# Visite 3D (`/visite-3d`)
+
+The 3D visit is one continuous walk through the museum: the visitor starts in the hexagonal hall, chooses a
+door, walks into that room, looks at the works in the order of time, and comes back to the hall. It is an
+**optional layer**: the same page always serves the full route as HTML, which works without JavaScript, on a
+phone and with a screen reader.
+
+It reuses the S15 lobby (`Lobby3D`) and the room galleries (`Room3D`); nothing in it is a new 3D engine.
+
+## What the visitor gets
+
+| Where | What they see | How they act |
+|---|---|---|
+| Page top | Intro, then **"Entrer dans le musée en 3D"**. three.js loads only after this click. | Click or Enter |
+| Hall | Six doors. Above each: `SALLE I`, the room's name and **its years** (`2006 – 2038`). A hidden Salle 7 door (anomaly 3). | Drag to turn; click a door; or Tab to the door list, `←` `→`, Enter |
+| Entering a room | The room opens **in place** (no page load), the camera faces the back wall, lettered `SALLE III · 2021 – 2051` with the room's ambiance. A **plaque** over the view repeats number, name, years and count. A **side panel** gives the tagline and "6 souvenirs, de 2021 à 2051 : 3 faits réels et 3 souvenirs du futur". | — |
+| In the room | Works hang **in chronological order**: left wall from the entrance, back wall, right wall back to the entrance. Each frame has a cartel (year, title). Below the view, the list of works, each with its year. | Drag to look; click a frame; or `←` `→` in the list, Enter |
+| A work | A **detail card** in the side panel: fait réel / souvenir du futur, year, title, the FALC summary, **"Lire la fiche complète"** and **"Fermer"**. | Enter / click; Escape closes |
+| Leaving | **"← Retour au hall"** (toolbar), the breadcrumb "Hall", **Escape**, the lit **"SORTIE · RETOUR AU HALL"** doorway behind the visitor, or the browser's **back** button. Back in the hall, the camera faces the door just used and keyboard focus is on it. | — |
+| Anywhere | **"Plein écran"** and **"Quitter la visite"** (back to the Hall page). | — |
+
+Each room has its own address, `/visite-3d?salle=<room id>`, so the back button works and a room can be
+shared. Every room page links to it: **"Continuer dans la visite 3D"**.
+
+## When the 3D shows
+
+The 3D shows only on a capable device (`useCapable`): WebGL, a viewport at least 1024 px wide, a fine pointer
+(mouse or trackpad) and no data saver. Otherwise the launcher explains why in one sentence and points to
+**"Le parcours en liste"** below, which holds the same rooms, works and years. Without JavaScript, a
+`<noscript>` note says the same.
+
+On any render error or a lost WebGL context while it is on screen, the visit shows a status message and the
+list stays. (Unmounting a scene, e.g. leaving the hall for a room, releases the context on purpose; that is
+not treated as a failure.)
+
+## Accessibility
+
+- The canvases are `aria-hidden`. Everything they show is real HTML: the door list (`nav "Salles du musée"`),
+  the work list (`nav "Œuvres de la salle …, vue immersive"`), headings, the plaque's content in the panel,
+  and the detail card.
+- Roving focus with `←` `→` (plus Home and End) in both lists; Tab still moves through the page.
+- Focus is managed, never stolen on page load: entering a room moves focus to the room's heading; opening a
+  card moves it to the card's title; Escape returns it; coming back to the hall puts it on the door just used.
+- A polite live region announces "Vous entrez dans la salle III, Espace : 6 souvenirs, de 2021 à 2051."
+- Reduced motion (site settings or system): no camera flights or drift; doors and works open at once.
+- "Mémoire stable": every image is clear.
+- Text never fades; only images do (rule 9).
+- Checked by `tests/e2e/visit3d.spec.ts` and by axe on `/visite-3d` in `tests/e2e/a11y.spec.ts`.
+
+## Architecture
+
+```
+app/visite-3d/page.tsx (server)
+  ├─ getVisitRooms()            lib/museum/visit.ts: rooms in order, works sorted by year, spans and texts
+  ├─ anomalyAt('floor-plan')    the hidden Salle 7 door (never from rooms.yml)
+  ├─ intro, controls, "Le parcours en liste" (HTML, no JS)
+  └─ <VisitLauncher>            components/lobby3d/VisitLauncher.tsx (client, no three.js)
+        └─ <Visit3D>            components/lobby3d/Visit3D.tsx (loaded on click, next/dynamic, ssr: false)
+              ├─ <Lobby3D onEnter startDoor focusOnMount>   the hall; onEnter opens a room in place
+              └─ <Room3D onPick onExit startYaw>            the room; onPick shows the card, onExit is the SORTIE door
+```
+
+- **Rule 4:** the client receives plain props. `Visit3D` imports only a *type* from `lib/museum/visit.ts`;
+  all texts (`spanLabel`, `spanPhrase`, `summary`) are computed on the server.
+- **Same components as the hall and room pages.** The new props are optional, so `/` and `/salles/[room]`
+  behave as before. The years on the doors and on the room's back wall also show there.
+- **Flag:** `flags.immersive`. Off, the page still lists the full route and no 3D code ships.
+- **Counter:** `/visite-3d` is in the first-party route list (`lib/db/stats.ts`). `?salle=` is not stored.
+
+## Files
+
+| File | Role |
+|---|---|
+| `lib/museum/visit.ts` | `getVisitRooms`, `yearSpan`, `spanLabel`, `spanPhrase`, `byYear`, `kindSummary` (unit-tested in `tests/unit/visit.test.ts`) |
+| `app/visite-3d/page.tsx` | The page: intro, launcher, controls, list route |
+| `components/lobby3d/VisitLauncher.tsx` | Device check, start button, deep link |
+| `components/lobby3d/Visit3D.tsx` | Hall ⇄ room state, URL, toolbar, plaque, panel, detail card, Escape, full screen |
+| `components/lobby3d/Lobby3D.tsx`, `DoorNav.tsx`, `Door.tsx` | `onEnter`, `startDoor`, `focusOnMount`; years on door labels |
+| `components/lobby3d/Room3D.tsx`, `RoomScene.tsx` | `onPick`, `onExit`, `startYaw`; years on the back wall; SORTIE doorway |
+| `app/globals.css` | `.visit3d-*` styles |
+| `tests/e2e/visit3d.spec.ts` | No JS, keyboard walk, deep link, back button, phone |

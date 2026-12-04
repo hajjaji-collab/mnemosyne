@@ -27,6 +27,8 @@ type Props = {
   stable: boolean
   onHover: (i: number) => void
   onSelect: (i: number) => void
+  /** 3D visit only: clicking the entrance doorway (behind the visitor) goes back to the hall. */
+  onExit?: () => void
 }
 
 const { W, D, H } = GALLERY
@@ -63,7 +65,7 @@ function Atmosphere({ warm }: { warm: string }) {
   )
 }
 
-/** The room's name lettered in gold on the back wall, above the frames: "SALLE III · L'OBSERVATOIRE". */
+/** The room's name lettered in gold on the back wall, above the frames: "SALLE III · 2015 – 2051", then "L'OBSERVATOIRE". */
 function RoomTitle({ room, colour }: { room: GalleryRoom; colour: string }) {
   const texture = useMemo(
     () =>
@@ -71,12 +73,12 @@ function RoomTitle({ room, colour }: { room: GalleryRoom; colour: string }) {
         g.textAlign = 'center'
         g.fillStyle = colour
         g.font = `500 30px ${monoFont()}`
-        g.fillText(`SALLE ${room.numeral}`, 512, 44)
+        g.fillText(room.span ? `SALLE ${room.numeral}  ·  ${room.span}` : `SALLE ${room.numeral}`, 512, 44)
         g.font = `92px ${displayFont()}`
         g.fillText(room.vibe.toUpperCase(), 512, 150)
         g.fillRect(352, 178, 320, 3)
       }),
-    [room.numeral, room.vibe, colour],
+    [room.numeral, room.vibe, room.span, colour],
   )
   useEffect(() => () => texture.dispose(), [texture])
   return (
@@ -87,8 +89,36 @@ function RoomTitle({ room, colour }: { room: GalleryRoom; colour: string }) {
   )
 }
 
+/** "SORTIE · RETOUR AU HALL" lit on the doorway itself, at eye level, so it reads as soon as the visitor turns around. */
+function ExitSign({ colour }: { colour: string }) {
+  const texture = useMemo(
+    () =>
+      textTexture(512, 128, (g) => {
+        g.fillStyle = 'rgba(13, 12, 11, 0.85)'
+        g.fillRect(0, 0, 512, 128)
+        g.strokeStyle = colour
+        g.lineWidth = 6
+        g.strokeRect(6, 6, 500, 116)
+        g.textAlign = 'center'
+        g.fillStyle = colour
+        g.font = `64px ${displayFont()}`
+        g.fillText('SORTIE', 256, 66)
+        g.font = `500 26px ${monoFont()}`
+        g.fillText('RETOUR AU HALL', 256, 106)
+      }),
+    [colour],
+  )
+  useEffect(() => () => texture.dispose(), [texture])
+  return (
+    <mesh position={[0, 1.7, 0.05]}>
+      <planeGeometry args={[1.4, 0.35]} />
+      <meshBasicMaterial map={texture} transparent toneMapped={false} />
+    </mesh>
+  )
+}
+
 /** The room itself: floor, ceiling, walls with a wainscot, a brass rail, a cornice and the entrance door. */
-function Shell({ t }: { t: RoomTheme }) {
+function Shell({ t, onExit }: { t: RoomTheme; onExit?: () => void }) {
   const floor = useMemo(() => floorTexture(t.floor, t.floorA, t.floorB), [t])
   const paper = useMemo(() => (t.wallpaper === 'damask' ? damaskTexture(t.wall, t.dado) : null), [t])
   useEffect(
@@ -140,16 +170,31 @@ function Shell({ t }: { t: RoomTheme }) {
           </mesh>
         </group>
       ))}
-      {/* The entrance: an arched doorway in the front wall, framed in brass */}
-      <group position={[0, 0, D / 2 - 0.02]} rotation={[0, Math.PI, 0]}>
-        <mesh position={[0, 1.2, 0]}>
-          <planeGeometry args={[1.6, 2.4]} />
-          <meshBasicMaterial color="#0d0c0b" />
-        </mesh>
-        <mesh position={[0, 2.4, 0]}>
-          <circleGeometry args={[0.8, 32, 0, Math.PI]} />
-          <meshBasicMaterial color="#0d0c0b" />
-        </mesh>
+      {/* The entrance: an arched doorway in the front wall, framed in brass. In the visit, it is the way out. */}
+      <group position={[0, 0, D / 2 - 0.11]} rotation={[0, Math.PI, 0]}>
+        <group
+          onClick={
+            onExit
+              ? (e) => {
+                  e.stopPropagation()
+                  document.body.style.cursor = ''
+                  onExit()
+                }
+              : undefined
+          }
+          onPointerOver={onExit ? () => (document.body.style.cursor = 'pointer') : undefined}
+          onPointerOut={onExit ? () => (document.body.style.cursor = '') : undefined}
+        >
+          <mesh position={[0, 1.2, 0]}>
+            <planeGeometry args={[1.6, 2.4]} />
+            <meshBasicMaterial color={onExit ? '#2a2318' : '#0d0c0b'} />
+          </mesh>
+          <mesh position={[0, 2.4, 0]}>
+            <circleGeometry args={[0.8, 32, 0, Math.PI]} />
+            <meshBasicMaterial color={onExit ? '#2a2318' : '#0d0c0b'} />
+          </mesh>
+        </group>
+        {onExit && <ExitSign colour={t.frame} />}
         <mesh position={[0, 2.4, 0.03]}>
           <torusGeometry args={[0.86, 0.06, 8, 32, Math.PI]} />
           <meshStandardMaterial color={t.frame} metalness={0.8} roughness={0.3} />
@@ -166,7 +211,7 @@ function Shell({ t }: { t: RoomTheme }) {
 }
 
 /** One room as a gallery: frames along three walls, the room's décor in the middle. */
-export function RoomScene({ room, works, faded, active, rig, motion, stable, onHover, onSelect }: Props) {
+export function RoomScene({ room, works, faded, active, rig, motion, stable, onHover, onSelect, onExit }: Props) {
   const t = roomTheme(room.id)
   const placements = useMemo(() => works.map((_, i) => framePlacement(i, works.length)), [works])
   const flyTarget = useMemo(() => new Vector3(), [])
@@ -192,7 +237,7 @@ export function RoomScene({ room, works, faded, active, rig, motion, stable, onH
       <hemisphereLight args={['#fff3dc', t.dado, t.ambient * 0.7]} />
       <pointLight position={[0, H - 0.6, 0]} intensity={t.ambient * 10} distance={14} color="#fff1d6" />
       <Atmosphere warm="#ffe2b8" />
-      <Shell t={t} />
+      <Shell t={t} onExit={onExit} />
       <RoomTitle room={room} colour={t.frame} />
       {/* Soft shadows under the furniture, baked once */}
       <ContactShadows frames={1} position={[0, 0.012, 0]} scale={[W, D]} resolution={512} far={3.2} blur={2.6} opacity={0.5} color="#1a120a" />

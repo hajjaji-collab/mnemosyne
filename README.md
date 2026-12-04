@@ -38,6 +38,7 @@ One core, many surfaces: all logic lives in `lib/` and every surface is a thin l
 | Surface | Entry | Core |
 |---|---|---|
 | Pages (static, work without JS) | `app/**/page.tsx` | `lib/museum/*` (catalogue, timeline, tours, schedule, integrity) |
+| 3D hall, room galleries, 3D visit (optional layer) | `/`, `/salles/[room]`, `/visite-3d` | `components/lobby3d/*` over `lib/museum/visit.ts` |
 | Copilot | `/copilote`, `POST /api/copilot` | `lib/ai/*`, `lib/museum/planVisit.ts`, `lib/museum/search.ts` |
 | Guestbook and counter | `/souvenirs`, `/stats`, `/api/memories`, `/api/hit` | `lib/db/*` (Supabase over REST, server only) |
 | MCP server | `/api/mcp` | `lib/mcp/*` |
@@ -50,6 +51,7 @@ See `.env.example`. Every variable is optional locally: without `AI_*` the copil
 
 ## Docs
 
+- [`docs/VISITE-3D.md`](docs/VISITE-3D.md): the 3D visit, its controls, accessibility and architecture
 - [`docs/COPILOTE.md`](docs/COPILOTE.md): the copilot and the 3 jury test queries
 - [`docs/MCP.md`](docs/MCP.md): MCP tools and client setup
 - [`docs/conformite/`](docs/conformite/): record of processing and the « Conforme by design » file

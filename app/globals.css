@@ -602,6 +602,65 @@ body:has(.mnemo) { padding-bottom: 6rem; }
 .lobby3d-info p { margin: 0; }
 .lobby3d-swatch { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; vertical-align: -0.1em; }
 
+/* The 3D visit (/visite-3d): start button, toolbar, room plaque, side panel, list route */
+.visit3d-start {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border-radius: 16px;
+  background: radial-gradient(ellipse 60% 90% at 100% 0%, rgb(200 145 58 / 0.25), transparent 70%), #141312;
+  color: #efebe4;
+}
+.visit3d-start .text-muted { color: var(--muted); }
+.visit3d-go { font-size: 1.2rem; min-height: 56px; padding-inline: 1.6rem; }
+.visit3d-note { margin: 0; padding: 1rem 1.25rem; border: 1px solid var(--line); border-left: 6px solid var(--brass); border-radius: 8px; background: var(--panel); }
+.visit3d-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.visit3d-where ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; padding: 0; list-style: none; font-weight: 700; }
+.visit3d-where li + li::before { content: "›"; margin-right: 0.5rem; color: var(--muted); }
+.visit3d-crumb { min-height: 44px; padding: 0 0.25rem; background: none; border: 0; color: var(--link); font: inherit; text-decoration: underline; cursor: pointer; }
+.visit3d-room { display: grid; gap: 1rem; align-items: start; }
+@media (min-width: 1280px) { .visit3d-room { grid-template-columns: minmax(0, 1fr) 22rem; } }
+.visit3d-plaque {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
+  max-width: 60%;
+  padding: 0.6rem 0.9rem;
+  border-left: 5px solid;
+  border-radius: 8px;
+  background: rgb(20 19 18 / 0.82);
+  color: #efebe4;
+  pointer-events: none;
+}
+.visit3d-plaque p { margin: 0; }
+.visit3d-plaque-num { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: #d4a95e; }
+.visit3d-plaque-name { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.1; }
+.visit3d-plaque-meta { font-family: var(--font-mono); font-size: 0.85rem; color: #d6cfc3; }
+.visit3d-panel { display: grid; gap: 0.75rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.visit3d-panel p, .visit3d-panel h2, .visit3d-panel h3 { margin: 0; }
+.visit3d-card { display: grid; gap: 0.6rem; padding: 1rem; border: 2px solid var(--brass); border-radius: 10px; background: var(--surface); }
+.visit3d-tip { padding: 0.75rem; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); }
+.visit3d-keys { display: grid; gap: 0.5rem; margin: 0.5rem 0 0; padding-left: 1.2rem; }
+.visit3d-keys kbd, .visit3d-route kbd {
+  display: inline-block;
+  min-width: 1.8em;
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--line);
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  text-align: center;
+}
+.visit3d-route { border-left: 6px solid; }
+.visit3d-works { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.visit3d-year { display: inline-block; min-width: 3.2em; font-family: var(--font-mono); font-size: 0.9em; color: var(--muted); }
+/* Full screen: the whole visit fills the screen, the 3D view takes what the toolbar leaves. */
+.visit3d-full { overflow: auto; padding: 1rem; background: var(--bg); }
+.visit3d-full .lobby3d-frame { height: calc(100vh - 12rem); }
+
 /* ------------------------------------------------------------------ */
 /* Museum components: old (frames, cartels, brass rules, numerals)     */
 /* meets modern (pills, mono metadata, holographic 2046 line).         */
@@ -920,3 +979,7 @@ body:has([data-room="espace"]) .room-hero::before { background-size: 220px 220px
   .room-timeline-step::before { left: 0; top: calc(-1.4rem - 7px); }
   .room-timeline-today { border-top: 0; border-left: 1px dashed var(--muted); padding: 0 0 0 0.6rem; align-self: stretch; writing-mode: vertical-rl; transform: rotate(180deg); margin-top: -1.4rem; }
 }
+
+/* Headings that receive focus from script (entering a room, opening a card) are landmarks, not controls. */
+.visit3d-panel h2:focus,
+.visit3d-card h3:focus { outline: none; }
