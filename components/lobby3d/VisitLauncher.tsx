@@ -24,7 +24,7 @@ const noSubscribe = () => () => {}
 const readSalle = () => new URLSearchParams(window.location.search).get('salle')
 
 /**
- * The start of the 3D visit. On a capable device (WebGL, ≥ 1024 px, mouse or trackpad, no data saver)
+ * The start of the 3D visit. On a capable device (WebGL, ≥ 768 px, no data saver)
  * the hall opens at once (three.js loads after the page is shown, never in its first bundle). Elsewhere it
  * explains why and points to the list version below, which always works. `?salle=<id>` opens that room.
  */
@@ -50,7 +50,7 @@ export function VisitLauncher({ rooms, hiddenDoor }: Props) {
   if (!can3d) {
     return (
       <p className="visit3d-note">
-        La visite 3D s&apos;ouvre sur un ordinateur : écran d&apos;au moins 1 024 pixels de large, souris ou pavé tactile,
+        La visite 3D s&apos;ouvre sur un ordinateur ou une tablette : écran d&apos;au moins 768 pixels de large
         et un navigateur qui gère WebGL. Sur cet appareil, suivez le parcours en liste ci-dessous : il contient les mêmes
         salles et les mêmes œuvres.
       </p>
