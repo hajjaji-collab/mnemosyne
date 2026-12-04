@@ -2,10 +2,11 @@
 
 import { Canvas } from '@react-three/fiber'
 import { useRouter } from 'next/navigation'
-import { Component, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { readRoomIntegrity, DOOR_FADED } from '@/lib/museum/integrity'
 import { flags } from '@/lib/flags'
 import { DoorNav } from './DoorNav'
+import type { FirstPerson } from './firstPerson'
 import { Scene } from './Scene'
 import { CameraRig, doorYaw, FLY_MS, type LobbyDoor } from './types'
 
@@ -39,9 +40,13 @@ type Props = {
   focusOnMount?: boolean
   /** Text of the hint over the canvas. */
   hint?: string
+  /** 3D visit only: the first-person controller (mouse look, walking, crosshair). */
+  fp?: FirstPerson
+  /** True while first-person mode is on: shows the crosshair and what it aims at. */
+  playing?: boolean
 }
 
-export default function Lobby3D({ doors, reduced, stable, onFail, onEnter, startDoor = 0, focusOnMount, hint }: Props) {
+export default function Lobby3D({ doors, reduced, stable, onFail, onEnter, startDoor = 0, focusOnMount, hint, fp, playing }: Props) {
   const router = useRouter()
 
   // Room doors take walls in order; the hidden door takes the corner.
@@ -100,6 +105,22 @@ export default function Lobby3D({ doors, reduced, stable, onFail, onEnter, start
     }
   }, [])
 
+  // First person: the crosshair's door, and what a click does (open it).
+  const [aim, setAim] = useState<number | null>(null)
+  const aimRef = useRef<number | null>(null)
+  useEffect(() => {
+    if (!fp) return
+    return fp.attach(rig, () => {
+      if (aimRef.current !== null && !rig.flying) go(aimRef.current)
+    })
+  }, [fp, rig, go])
+  const onAim = useCallback((i: number | null) => {
+    aimRef.current = i
+    setAim(i)
+    if (i !== null) setActive(i)
+  }, [])
+  const aimed = playing && aim !== null ? doors[aim] : null
+
   const drag = useRef<{ x: number; moved: boolean } | null>(null)
   const dragged = useRef(false)
 
@@ -151,18 +172,38 @@ export default function Lobby3D({ doors, reduced, stable, onFail, onEnter, start
                 rig={rig}
                 motion={!reduced}
                 stable={stable}
-                onHover={setActive}
+                onHover={(i) => !fp?.active && setActive(i)}
                 onSelect={(i) => {
-                  // While the anomaly hunt is on, doors are reported through their HTML links instead.
+                  // Ignore clicks while the mouse is captured (the crosshair handles them: fp.act),
+                  // after a drag, or during the anomaly hunt (doors are reported through their HTML links).
+                  if (fp?.active) return
                   if (!dragged.current && document.documentElement.dataset.hunt !== 'true') go(i)
                 }}
+                fp={fp}
+                onAim={onAim}
+                onWalkThrough={(i) => !rig.flying && go(i)}
               />
             </Canvas>
           </div>
         </LobbyBoundary>
-        <p className="lobby3d-hint" aria-hidden="true">
-          {hint ?? 'Glissez pour tourner · flèches ← → pour changer de porte'}
-        </p>
+        {playing ? (
+          <>
+            <div className="fp-crosshair" aria-hidden="true" data-on={aimed ? 'true' : 'false'} />
+            {aimed && (
+              <p className="fp-target" aria-hidden="true" style={{ borderColor: aimed.colour }}>
+                <span className="fp-target-key">Clic</span> Entrer · <strong>{aimed.name}</strong>
+                {aimed.span ? <span className="fp-target-meta"> · {aimed.span}</span> : null}
+              </p>
+            )}
+            <p className="lobby3d-hint" aria-hidden="true">
+              Souris : regarder · ZQSD / WASD ou flèches : marcher · traversez une porte ou cliquez-la · Échap : libérer la souris
+            </p>
+          </>
+        ) : (
+          <p className="lobby3d-hint" aria-hidden="true">
+            {hint ?? 'Glissez pour tourner · flèches ← → pour changer de porte'}
+          </p>
+        )}
       </div>
       <DoorNav
         doors={doors}

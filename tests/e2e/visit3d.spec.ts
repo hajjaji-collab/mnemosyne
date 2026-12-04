@@ -93,6 +93,40 @@ test.describe('desktop', () => {
     await expect(page.locator('[role="status"]', { hasText: /n.a pas pu/ })).toHaveCount(0)
   })
 
+  test('first person: walk through a door, back out of the room, Escape ends the mode', async ({ page }) => {
+    test.setTimeout(90_000)
+    await page.goto('/visite-3d')
+    await page.getByRole('button', { name: 'Entrer dans le musée en 3D' }).click()
+    await expect(doors(page)).toHaveCount(6, { timeout: 15_000 })
+    await page.locator('.lobby3d canvas').waitFor()
+    await page.waitForTimeout(1500)
+
+    const play = page.getByRole('button', { name: /première personne/ }).first()
+    await play.click()
+    await expect(play).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.fp-crosshair')).toBeVisible()
+    // The visitor starts facing the first door: aiming at it names it.
+    await expect(page.locator('.fp-target')).toContainText('Vivant')
+
+    // Walking forward (Z on AZERTY, W on QWERTY: the same physical key) goes through the door.
+    await page.keyboard.down('KeyW')
+    await expect(page).toHaveURL(/\?salle=vivant$/, { timeout: 15_000 })
+    await page.keyboard.up('KeyW')
+    await page.waitForTimeout(1500)
+
+    // Backing up to the exit behind you leads back to the hall, and no further door.
+    await page.keyboard.down('KeyS')
+    await expect(page).toHaveURL(/\/visite-3d$/, { timeout: 15_000 })
+    await page.waitForTimeout(3000)
+    await page.keyboard.up('KeyS')
+    await expect(page).toHaveURL(/\/visite-3d$/)
+
+    await page.keyboard.press('Escape')
+    await expect(play).toHaveAttribute('aria-pressed', 'false')
+    await expect(page.locator('.fp-crosshair')).toHaveCount(0)
+    await expect(page.getByText(/La visite 3D n.a pas pu démarrer/)).toHaveCount(0)
+  })
+
   test('room pages link into the visit', async ({ page }) => {
     await page.goto('/salles/espace')
     await expect(page.getByRole('link', { name: 'Continuer dans la visite 3D' })).toHaveAttribute('href', '/visite-3d?salle=espace')
