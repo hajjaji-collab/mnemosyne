@@ -984,6 +984,60 @@ body:has([data-room="espace"]) .room-hero::before { background-size: 220px 220px
 .visit3d-panel h2:focus,
 .visit3d-card h3:focus { outline: none; }
 
+/* Copilot (défi « Copilote Responsable ») */
+.copilot-promises { display: grid; gap: 0.35rem; padding-left: 1.25rem; }
+.copilot-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.copilot-choice:has(input:checked) { border-color: var(--ink); background: color-mix(in oklab, var(--sun) 22%, transparent); font-weight: 700; }
+.copilot-example {
+  min-height: 44px;
+  padding: 0.35rem 1rem;
+  border: 1.5px dashed var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.copilot-example:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); }
+.copilot-example:disabled { opacity: 0.6; cursor: progress; }
+.copilot-mode {
+  justify-self: start;
+  padding: 0.15rem 0.75rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+.copilot-mode[data-mode="garde-fou"] { border-style: double; border-width: 3px; }
+.copilot-confidence {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.copilot-bars { display: inline-flex; align-items: flex-end; gap: 3px; padding-top: 0.2rem; }
+.copilot-bars > span { width: 6px; border: 1.5px solid var(--ink); border-radius: 2px; }
+.copilot-bars > span:nth-child(1) { height: 8px; }
+.copilot-bars > span:nth-child(2) { height: 13px; }
+.copilot-bars > span:nth-child(3) { height: 18px; }
+.copilot-bars > span.is-on { background: var(--ink); }
+.copilot-limits { padding: 0.75rem; border-left: 3px solid var(--sun); background: color-mix(in oklab, var(--sun) 8%, transparent); }
+.copilot-calls { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.copilot-calls th, .copilot-calls td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.copilot-calls td:last-child, .copilot-calls th:last-child { white-space: nowrap; font-family: var(--font-mono); }
+
 /* "Vous êtes ici": a tilted plan of the museum under the header, on every page (components/location). */
 .where-bar { border-top: 1px solid var(--line); }
 .where { display: flex; align-items: center; gap: 0.9rem; min-height: 3.25rem; }
