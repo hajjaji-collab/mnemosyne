@@ -111,7 +111,7 @@ export default async function ExhibitPage({ params }: PageProps<'/oeuvres/[slug]
               <ul className="list-disc pl-6">
                 {exhibit.sources.map((url) => (
                   <li key={url}>
-                    <a href={url} rel="noopener noreferrer">
+                    <a href={url} rel="noopener noreferrer" className="[overflow-wrap:anywhere]">
                       {url}
                     </a>
                   </li>
