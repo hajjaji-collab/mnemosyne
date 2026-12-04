@@ -7,8 +7,9 @@ kind: fait
 who: Susan Solomon et son équipe, et les pays signataires du protocole de Montréal
 falc: Des scientifiques montrent que le trou dans la couche d'ozone commence à se refermer. C'est grâce à un accord mondial qui a interdit certains gaz.
 image: /exhibits/ozone-referme.webp
-alt: La Terre vue du pôle Sud, avec un trou pâle dans la couche bleue en partie refermé par des points de lumière.
-credit: Illustration originale de l'équipe
+alt: "Carte satellite en fausses couleurs : le trou de la couche d'ozone, en violet, au-dessus de l'Antarctique."
+credit: "Image : NASA, domaine public, via Wikimedia Commons"
+creditUrl: https://commons.wikimedia.org/wiki/File:Hole_in_the_Ozone_Layer_Over_Antarctica_-_GPN-2002-000117.jpg
 sources:
   - https://www.science.org/doi/10.1126/science.aae0061
 ---

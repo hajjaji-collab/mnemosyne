@@ -7,8 +7,9 @@ kind: futur
 who: Des astronautes et des scientifiques de plusieurs pays
 falc: Des femmes et des hommes de plusieurs pays vivent ensemble sur la Lune. Leurs maisons sont des dômes protégés, construits avec le sol lunaire.
 image: /exhibits/village-lunaire.webp
-alt: Des dômes arrondis éclairés sur le sol gris de la Lune, la Terre qui se lève à l'horizon.
-credit: Illustration originale de l'équipe
+alt: "Vue d'artiste d'une base lunaire : des dômes imprimés en 3D sur le sol gris de la Lune, un astronaute au premier plan."
+credit: "Image : ESA, RegoLight, visualisation Liquifer Systems Group, CC BY-SA 3.0, via Wikimedia Commons"
+creditUrl: https://commons.wikimedia.org/wiki/File:Future_Moon_base.jpg
 ---
 Je me souviens des premières images de 2043 : quelques dômes arrondis posés près du pôle Sud de la Lune, leurs fenêtres éclairées dans la nuit. À l'intérieur vivent une dizaine de personnes venues de pays différents, pour plusieurs mois.
 

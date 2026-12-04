@@ -83,7 +83,16 @@ export type GalleryRoom = { id: string; name: string; numeral: string; vibe: str
 export const GALLERY = { W: 14, D: 10, H: 4.6 } as const
 export const GALLERY_EYE: [number, number, number] = [0, 1.65, 2.2]
 
-/** Where a frame hangs on the U path (left wall, back wall, right wall) and which way it faces. */
+/** Spreads n slots evenly between two positions (one slot sits in the middle). */
+function spread(n: number, from: number, to: number, k: number): number {
+  return n <= 1 ? (from + to) / 2 : from + ((to - from) * k) / (n - 1)
+}
+
+/**
+ * Where a frame hangs on the U path (left wall, back wall, right wall) and which way it faces.
+ * Each frame is 2.4 m wide with its label 0.9 m beyond one edge, so side-wall slots sit 3.5 m apart
+ * and leave the corners free for the room's décor.
+ */
 export function framePlacement(i: number, n: number): { position: [number, number, number]; rotationY: number } {
   const { W, D } = GALLERY
   const back = Math.max(1, Math.ceil(n / 3))
@@ -91,18 +100,14 @@ export function framePlacement(i: number, n: number): { position: [number, numbe
   const right = n - back - left
   const y = 1.75
   if (i < left) {
-    // Left wall, from the entrance toward the back.
-    const z = D / 2 - 2.2 - ((D - 3.6) / Math.max(1, left)) * (i + 0.5)
-    return { position: [-W / 2 + 0.08, y, z], rotationY: Math.PI / 2 }
+    // Left wall, from the entrance toward the back; labels extend toward the back.
+    return { position: [-W / 2 + 0.08, y, spread(left, 1.5, -2.0, i)], rotationY: Math.PI / 2 }
   }
   if (i < left + back) {
-    const k = i - left
-    const x = -W / 2 + 2 + ((W - 4) / back) * (k + 0.5)
-    return { position: [x, y, -D / 2 + 0.08], rotationY: 0 }
+    return { position: [spread(back, -2.6, 2.4, i - left), y, -D / 2 + 0.08], rotationY: 0 }
   }
-  const k = i - left - back
-  const z = -D / 2 + 1.4 + ((D - 3.6) / Math.max(1, right)) * (k + 0.5)
-  return { position: [W / 2 - 0.08, y, z], rotationY: -Math.PI / 2 }
+  // Right wall, from the back toward the entrance; labels extend toward the entrance.
+  return { position: [W / 2 - 0.08, y, spread(right, -2.4, 1.1, i - left - back)], rotationY: -Math.PI / 2 }
 }
 
 /** The yaw a camera at the eye needs to face a point. */

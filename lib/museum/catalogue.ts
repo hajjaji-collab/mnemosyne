@@ -25,6 +25,8 @@ export const Exhibit = z
     image: z.string(),
     alt: z.string().min(10),
     credit: z.string(),
+    /** Source page of the image (licence and author), e.g. on Wikimedia Commons. */
+    creditUrl: z.string().url().optional(),
     sources: z.array(z.url()).default([]),
     anomaly: z.string().optional(),
     body: z.string().min(50),
@@ -309,10 +311,10 @@ export function anomalyAt(target: Anomaly['target']): Anomaly | undefined {
 }
 
 /** Image credits, one entry per exhibit, sorted by title. */
-export function getCredits(): { slug: string; title: string; image: string; credit: string }[] {
+export function getCredits(): { slug: string; title: string; image: string; credit: string; creditUrl?: string }[] {
   return [...catalogue().exhibits]
     .sort((a, b) => a.title.localeCompare(b.title, 'fr'))
-    .map(({ slug, title, image, credit }) => ({ slug, title, image, credit }))
+    .map(({ slug, title, image, credit, creditUrl }) => ({ slug, title, image, credit, creditUrl }))
 }
 
 /** The daily schedule of ephemeral exhibitions, in file order. */

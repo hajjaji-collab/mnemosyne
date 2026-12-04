@@ -122,6 +122,12 @@ export default async function ExhibitPage({ params }: PageProps<'/oeuvres/[slug]
 
           <p className="mt-6 text-sm text-muted">
             Crédit image : <span data-anomaly={creditAnomaly?.id}>{exhibit.credit}</span>
+            {exhibit.creditUrl && (
+              <>
+                {' '}
+                (<a href={exhibit.creditUrl}>source et licence</a>)
+              </>
+            )}
           </p>
         </div>
         <ReadTracker slug={exhibit.slug} />

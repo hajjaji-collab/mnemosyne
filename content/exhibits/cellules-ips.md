@@ -7,8 +7,9 @@ kind: fait
 who: Shinya Yamanaka et Kazutoshi Takahashi
 falc: Un chercheur japonais rajeunit des cellules adultes. Elles redeviennent des cellules capables de devenir n'importe quelle partie du corps.
 image: /exhibits/cellules-ips.webp
-alt: Une cellule adulte entourée d'une flèche qui revient en arrière vers une jeune cellule lumineuse.
-credit: Illustration originale de l'équipe
+alt: "Deux mains gantées de violet déposent du liquide avec une pipette dans une plaque de culture de cellules."
+credit: "Image : National Center for Advancing Translational Sciences (NIH), domaine public, via Wikimedia Commons"
+creditUrl: https://commons.wikimedia.org/wiki/File:Working_with_induced_pluripotent_stem_cells_(46291373691).jpg
 sources:
   - https://www.nobelprize.org/prizes/medicine/2012/summary/
 ---

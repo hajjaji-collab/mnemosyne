@@ -7,8 +7,9 @@ kind: futur
 who: Des villes, des urbanistes et des habitants qui ont voté pour rouvrir leurs rivières
 falc: Les villes rouvrent les rivières qu'elles avaient cachées sous les routes. L'eau rafraîchit les rues pendant les canicules.
 image: /exhibits/rivieres-rendues.webp
-alt: Une rue ouverte en deux où coule une rivière bleue, bordée d'arbres et de promeneurs.
-credit: Illustration originale de l'équipe
+alt: "Le ruisseau Cheonggyecheon coule à nouveau au milieu des tours de Séoul, bordé d'arbres et de promenades."
+credit: "Image : Basile Morin, CC BY-SA 4.0, via Wikimedia Commons"
+creditUrl: https://commons.wikimedia.org/wiki/File:Cheonggyecheon_stream_at_sunrise_with_trees_in_Seoul.jpg
 ---
 Pendant des siècles, les villes ont recouvert leurs petites rivières de béton pour faire passer des routes. Je me souviens des étés brûlants des années 2030, quand les rues devenaient des fours. C'est là que l'idée revient : et si on rouvrait les rivières ?
 

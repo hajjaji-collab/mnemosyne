@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { flags } from '@/lib/flags'
 import { hasImage, type Exhibit, type ExhibitKind, type RoomInfo } from '@/lib/museum/catalogue'
 import { RoomSwitch } from './lobby3d/RoomSwitch'
+import { RoomTimeline } from './RoomTimeline'
 import { ExhibitCard } from './ExhibitCard'
 import { RoomTracker } from './RoomTracker'
 
@@ -59,6 +60,8 @@ export function RoomView({ room, exhibits, kind, otherRooms }: Props) {
           }))}
         />
       )}
+
+      <RoomTimeline room={room} />
 
       <section aria-labelledby="titre-souvenirs" className="grid gap-4">
         <h2 id="titre-souvenirs" className="text-2xl">

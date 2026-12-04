@@ -610,6 +610,7 @@ body:has(.mnemo) { padding-bottom: 6rem; }
 /* Charcoal bands, like a gallery at night: header, hall hero, poster, footer.
    They redefine the tokens, so everything inside stays readable. */
 .canto-dark,
+.poster,
 .site-header,
 .hall-hero,
 .site-footer {
@@ -863,7 +864,7 @@ body:has([data-room="espace"]) .room-hero::before { background-size: 220px 220px
   overflow: hidden;
 }
 .poster::after { content: ""; position: absolute; inset: auto 0 0 0; height: 4px; background: var(--holo); }
-.poster a { color: #e8b88a; }
+.poster a { color: var(--link); }
 .poster .text-muted { color: #b2ab9f; }
 :root[data-contrast="true"] .poster { background: #000; border: 2px solid #fff; }
 
@@ -895,3 +896,27 @@ body:has([data-room="espace"]) .room-hero::before { background-size: 220px 220px
 .portal .card-link { color: var(--ink); text-decoration: none; }
 .portal-dark .portal-numeral { color: var(--portal); }
 .portal[data-portal="espace"]::before { background-size: 220px 220px; }
+
+/* A room's own timeline: vertical by default, a horizontal rail from 768px */
+.room-timeline { list-style: none; margin: 0; padding: 0 0 0 1.25rem; display: grid; gap: 1rem; border-left: 2px solid var(--room); }
+.room-timeline-step { position: relative; }
+.room-timeline-step::before {
+  content: ""; position: absolute; left: calc(-1.25rem - 7px); top: 0.35rem;
+  width: 12px; height: 12px; border-radius: 50%; background: var(--room); border: 2px solid var(--bg);
+}
+.room-timeline-step.is-futur::before { background: var(--bg); border-color: var(--room); }
+.room-timeline-year { margin: 0; font-family: var(--font-display); font-size: 1.6rem; line-height: 1; color: var(--room); }
+.room-timeline-step.is-futur .room-timeline-year { font-style: italic; }
+.room-timeline-step ul { list-style: none; margin: 0.3rem 0 0; padding: 0; font-size: 0.95rem; }
+.room-timeline-today {
+  font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted); border-top: 1px dashed var(--muted); padding-top: 0.4rem;
+}
+@media (min-width: 768px) {
+  .room-timeline {
+    grid-auto-flow: column; grid-auto-columns: minmax(8rem, 1fr); gap: 1.25rem;
+    padding: 1.4rem 0 0; border-left: 0; border-top: 2px solid var(--room);
+  }
+  .room-timeline-step::before { left: 0; top: calc(-1.4rem - 7px); }
+  .room-timeline-today { border-top: 0; border-left: 1px dashed var(--muted); padding: 0 0 0 0.6rem; align-self: stretch; writing-mode: vertical-rl; transform: rotate(180deg); margin-top: -1.4rem; }
+}

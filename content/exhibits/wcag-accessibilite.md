@@ -7,8 +7,9 @@ kind: fait
 who: Le groupe de travail sur l'accessibilité du W3C, avec des personnes handicapées et des experts du monde entier
 falc: Des experts publient des règles pour que tous les sites web puissent être utilisés par tout le monde, y compris les personnes handicapées.
 image: /exhibits/wcag-accessibilite.webp
-alt: Une fenêtre de navigateur entourée d'une touche de clavier, d'une oreille et d'une main reliées par des traits.
-credit: Illustration originale de l'équipe
+alt: "Une plage braille : une rangée de picots blancs qui se lèvent pour former des lettres sous les doigts."
+credit: "Image : Eddau, CC0, via Wikimedia Commons"
+creditUrl: https://commons.wikimedia.org/wiki/File:Refreshable_Braille_display_2010_0123.JPG
 sources:
   - https://www.w3.org/TR/WCAG20/
 ---

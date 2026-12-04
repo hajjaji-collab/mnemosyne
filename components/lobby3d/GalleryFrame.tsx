@@ -2,12 +2,14 @@
 
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CanvasTexture, Color, SRGBColorSpace, TextureLoader, type MeshBasicMaterial, type Texture } from 'three'
+import { Color, SRGBColorSpace, TextureLoader, type CanvasTexture, type MeshBasicMaterial, type Texture } from 'three'
+import { displayFont, glowTexture, monoFont, textTexture } from './canvasText'
 import { restoringTexture } from './textures'
 import type { GalleryWork } from './types'
 
-const W = 1.7
-const H = 1.25
+// The exhibit images are 1200x750: frames share their 8:5 shape, so nothing is cropped.
+const W = 1.9
+const H = 1.1875
 
 type Props = {
   work: GalleryWork
@@ -26,33 +28,29 @@ type Props = {
 
 /** A small museum label drawn on a canvas: year and title. Decorative, the HTML links carry the text. */
 function cartelTexture(work: GalleryWork): CanvasTexture {
-  const c = document.createElement('canvas')
-  c.width = 512
-  c.height = 160
-  const g = c.getContext('2d')!
-  g.fillStyle = '#f6f1e6'
-  g.fillRect(0, 0, 512, 160)
-  g.fillStyle = '#6b5a3a'
-  g.font = '500 26px "Courier New", monospace'
-  g.fillText(String(work.year), 24, 46)
-  g.fillStyle = '#1d1a14'
-  g.font = '600 34px Georgia, serif'
-  const words = work.title.split(' ')
-  let line = ''
-  let y = 96
-  for (const w of words) {
-    const next = line ? `${line} ${w}` : w
-    if (g.measureText(next).width > 464 && line) {
-      g.fillText(line, 24, y)
-      line = w
-      y += 40
-      if (y > 140) break
-    } else line = next
-  }
-  if (y <= 140) g.fillText(line, 24, y)
-  const t = new CanvasTexture(c)
-  t.colorSpace = SRGBColorSpace
-  return t
+  return textTexture(512, 170, (g) => {
+    g.fillStyle = '#f6f1e6'
+    g.fillRect(0, 0, 512, 170)
+    g.fillStyle = '#b8862f'
+    g.fillRect(0, 0, 512, 5)
+    g.fillStyle = '#6b5a3a'
+    g.font = `500 24px ${monoFont()}`
+    g.fillText(String(work.year), 24, 46)
+    g.fillStyle = '#1d1a14'
+    g.font = `40px ${displayFont()}`
+    let line = ''
+    let y = 98
+    for (const w of work.title.split(' ')) {
+      const next = line ? `${line} ${w}` : w
+      if (g.measureText(next).width > 464 && line) {
+        g.fillText(line, 24, y)
+        line = w
+        y += 42
+        if (y > 150) return
+      } else line = next
+    }
+    g.fillText(line, 24, y)
+  })
 }
 
 /** Crops a loaded image to the frame's proportions, like CSS object-fit: cover. */
@@ -130,6 +128,11 @@ export function GalleryFrame({ work, position, rotationY, colour, frameColour, g
   const fh = H + 0.5
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
+      {/* The picture lamp's light on the wall */}
+      <mesh position={[0, 0.35, 0.005]}>
+        <planeGeometry args={[fw * 1.5, fh * 1.6]} />
+        <meshBasicMaterial map={glowTexture()} transparent opacity={active ? 0.9 : 0.55} depthWrite={false} toneMapped={false} />
+      </mesh>
       {/* Gilded frame: four bevelled bars */}
       {[
         [0, fh / 2, fw, 0.14],
@@ -139,7 +142,7 @@ export function GalleryFrame({ work, position, rotationY, colour, frameColour, g
       ].map(([x, y, w, h], k) => (
         <mesh key={k} position={[x, y, 0.06]}>
           <boxGeometry args={[w, h, 0.12]} />
-          <meshStandardMaterial color={frameColour} metalness={0.7} roughness={0.35} />
+          <meshStandardMaterial color={frameColour} metalness={0.85} roughness={0.28} />
         </mesh>
       ))}
       {/* Mat */}
@@ -176,8 +179,8 @@ export function GalleryFrame({ work, position, rotationY, colour, frameColour, g
         <meshStandardMaterial color={frameColour} metalness={0.8} roughness={0.3} />
       </mesh>
       {/* Cartel, to the right of the frame */}
-      <mesh position={[fw / 2 + 0.55, -0.35, 0.03]}>
-        <planeGeometry args={[0.8, 0.25]} />
+      <mesh position={[fw / 2 + 0.5, -0.35, 0.03]}>
+        <planeGeometry args={[0.72, 0.24]} />
         <meshBasicMaterial map={cartel} toneMapped={false} />
       </mesh>
     </group>

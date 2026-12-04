@@ -1,8 +1,10 @@
 'use client'
 
+import { ContactShadows, Environment, Lightformer } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
 import { Vector3 } from 'three'
+import { displayFont, monoFont, textTexture } from './canvasText'
 import { GalleryFrame } from './GalleryFrame'
 import { roomTheme, type Decor, type RoomTheme } from './roomThemes'
 import { Agora } from './rooms/Agora'
@@ -44,6 +46,45 @@ const DECORS: Record<Decor, (p: DecorProps) => React.JSX.Element> = {
 function RoomDecor({ decor, ...props }: DecorProps & { decor: Decor }) {
   const Component = DECORS[decor]
   return <Component {...props} />
+}
+
+/**
+ * Reflections for brass, gilt and glass, built from a few soft light panels:
+ * rendered once on the device, no HDR file to download.
+ */
+function Atmosphere({ warm }: { warm: string }) {
+  return (
+    <Environment frames={1} resolution={128} environmentIntensity={0.55}>
+      <Lightformer form="rect" intensity={2.2} color={warm} position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={[10, 6, 1]} />
+      <Lightformer form="rect" intensity={1} color="#ffffff" position={[-8, 2, 0]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
+      <Lightformer form="rect" intensity={1} color="#ffffff" position={[8, 2, 0]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
+      <Lightformer form="ring" intensity={1.5} color={warm} position={[0, 2, -6]} scale={3} />
+    </Environment>
+  )
+}
+
+/** The room's name lettered in gold on the back wall, above the frames: "SALLE III · L'OBSERVATOIRE". */
+function RoomTitle({ room, colour }: { room: GalleryRoom; colour: string }) {
+  const texture = useMemo(
+    () =>
+      textTexture(1024, 200, (g) => {
+        g.textAlign = 'center'
+        g.fillStyle = colour
+        g.font = `500 30px ${monoFont()}`
+        g.fillText(`SALLE ${room.numeral}`, 512, 44)
+        g.font = `92px ${displayFont()}`
+        g.fillText(room.vibe.toUpperCase(), 512, 150)
+        g.fillRect(352, 178, 320, 3)
+      }),
+    [room.numeral, room.vibe, colour],
+  )
+  useEffect(() => () => texture.dispose(), [texture])
+  return (
+    <mesh position={[0, 3.55, -D / 2 + 0.04]}>
+      <planeGeometry args={[4.6, 0.9]} />
+      <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
+    </mesh>
+  )
 }
 
 /** The room itself: floor, ceiling, walls with a wainscot, a brass rail, a cornice and the entrance door. */
@@ -150,7 +191,11 @@ export function RoomScene({ room, works, faded, active, rig, motion, stable, onH
       <ambientLight intensity={t.ambient * 0.6} />
       <hemisphereLight args={['#fff3dc', t.dado, t.ambient * 0.7]} />
       <pointLight position={[0, H - 0.6, 0]} intensity={t.ambient * 10} distance={14} color="#fff1d6" />
+      <Atmosphere warm="#ffe2b8" />
       <Shell t={t} />
+      <RoomTitle room={room} colour={t.frame} />
+      {/* Soft shadows under the furniture, baked once */}
+      <ContactShadows frames={1} position={[0, 0.012, 0]} scale={[W, D]} resolution={512} far={3.2} blur={2.6} opacity={0.5} color="#1a120a" />
       <RoomDecor decor={t.decor} motion={motion} colour={room.colour} glow={t.glow} frame={t.frame} />
       {works.map((w, i) => (
         <GalleryFrame

@@ -7,8 +7,9 @@ kind: futur
 who: Des coopératives locales, des opérateurs publics et des ingénieurs réseau
 falc: Les dernières personnes de la planète qui n'avaient pas internet y ont enfin accès, grâce à des réseaux gérés par les villages eux-mêmes.
 image: /exhibits/internet-pour-tous.webp
-alt: Un globe de nuit où les dernières régions sombres s'allument une à une par petits points.
-credit: Illustration originale de l'équipe
+alt: "Un groupe de villageoises et de villageois en Tanzanie, réunis à l'ombre d'un arbre pour une réunion d'épargne."
+credit: "Image : Code Innovation, CC BY-SA 4.0, via Wikimedia Commons"
+creditUrl: https://commons.wikimedia.org/wiki/File:Savings_and_Credit_Group_using_our_open_source_app_in_Kongwa_District,_Dodoma_Region,_Tanzania.jpg
 ---
 Au début des années 2020, près d'un tiers de l'humanité n'a toujours pas accès à internet. Je me souviens des cartes du monde la nuit, où des régions entières restaient sombres.
 

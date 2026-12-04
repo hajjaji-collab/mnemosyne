@@ -7,8 +7,9 @@ kind: fait
 who: La NASA et le laboratoire de physique appliquée de l'université Johns Hopkins
 falc: Une sonde spatiale fonce volontairement sur un petit astéroïde. Elle réussit à changer sa trajectoire. C'est un test pour protéger la Terre.
 image: /exhibits/dart-asteroide.webp
-alt: Une petite sonde percute un rocher gris dans l'espace ; la ligne pointillée de son orbite se courbe.
-credit: Illustration originale de l'équipe
+alt: "La surface grise et rocailleuse de l'astéroïde Dimorphos, photographiée par la sonde DART trois secondes avant l'impact."
+credit: "Image : NASA / Johns Hopkins APL, domaine public, via Wikimedia Commons"
+creditUrl: https://commons.wikimedia.org/wiki/File:Dimorphos_from_DART_aprox._3_sec_before_impact.jpg
 sources:
   - https://science.nasa.gov/mission/dart/
 ---

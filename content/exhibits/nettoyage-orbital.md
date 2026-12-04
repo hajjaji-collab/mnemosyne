@@ -7,8 +7,9 @@ kind: futur
 who: Une alliance d'agences spatiales et de jeunes entreprises
 falc: Autour de la Terre flottent des millions de débris de vieux satellites. Des petits vaisseaux les attrapent avec des filets pour nettoyer l'espace.
 image: /exhibits/nettoyage-orbital.webp
-alt: Un petit vaisseau attrape avec un filet des débris de vieux satellites autour de la Terre.
-credit: Illustration originale de l'équipe
+alt: "Vue d'artiste de la Terre entourée d'une nuée de satellites en orbite basse."
+credit: "Image : NOIRLab / NSF / AURA / P. Marenfeld, CC BY 4.0, via Wikimedia Commons"
+creditUrl: https://commons.wikimedia.org/wiki/File:Constellation_satellites_in_low_Earth_orbits_(artist%E2%80%99s_impression,_not_to_scale)_(noirlab2022a).jpg
 ---
 Je me souviens qu'en 2030, l'orbite de la Terre ressemblait à une décharge. Des millions de morceaux de vieux satellites et de fusées tournaient à toute vitesse. Chaque collision créait de nouveaux débris, et chaque lancement devenait plus risqué.
 
