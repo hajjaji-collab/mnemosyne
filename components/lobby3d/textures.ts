@@ -15,7 +15,7 @@ function make(size: number, draw: (g: CanvasRenderingContext2D, s: number) => vo
   t.wrapS = t.wrapT = RepeatWrapping
   t.repeat.set(repeat, repeat)
   t.colorSpace = SRGBColorSpace
-  t.anisotropy = 4
+  t.anisotropy = 16 // three clamps it to what the GPU allows; keeps tiles crisp at grazing angles
   return t
 }
 
